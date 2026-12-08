@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="Logo UNSA - Universidad Nacional de San Agustín de Arequipa">
+  <defs>
+    <linearGradient id="unsaGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8d26a"/>
+      <stop offset="50%" stop-color="#d4a024"/>
+      <stop offset="100%" stop-color="#a87611"/>
+    </linearGradient>
+    <linearGradient id="unsaBurgundy" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8b1e3f"/>
+      <stop offset="100%" stop-color="#4e0c21"/>
+    </linearGradient>
+    <radialGradient id="unsaBg" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#1d2f5e"/>
+      <stop offset="100%" stop-color="#0b132b"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Outer Emblem Ring -->
+  <circle cx="90" cy="90" r="84" fill="url(#unsaBg)" stroke="url(#unsaGold)" stroke-width="3.5"/>
+  <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(248, 210, 106, 0.35)" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- Academic Shield -->
+  <path d="M52 44 H128 V92 C128 122 90 142 90 142 C90 142 52 122 52 92 Z"
+        fill="url(#unsaBurgundy)" stroke="url(#unsaGold)" stroke-width="2.5"/>
+
+  <!-- Inner Shield Chevron & Misti Volcano Silhouette -->
+  <path d="M58 98 L76 74 L90 82 L106 66 L122 98 Z" fill="rgba(15, 23, 42, 0.55)"/>
+  <path d="M98 73 L106 66 L112 75 L105 74 Z" fill="#f8fafc" opacity="0.85"/>
+
+  <!-- Stylized Flame / Torch of Knowledge -->
+  <rect x="87" y="88" width="6" height="32" rx="2" fill="url(#unsaGold)"/>
+  <path d="M90 52 C97 62 98 74 90 84 C82 74 83 62 90 52 Z" fill="url(#unsaGold)"/>
+  <path d="M90 60 C93 67 93 74 90 80 C87 74 87 67 90 60 Z" fill="#fef08a"/>
+
+  <!-- Laurel Leaves Accent -->
+  <path d="M40 94 C36 122 56 146 84 152" fill="none" stroke="url(#unsaGold)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M140 94 C144 122 124 146 96 152" fill="none" stroke="url(#unsaGold)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Monogram -->
+  <text x="90" y="34" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="13" font-weight="800" letter-spacing="3" fill="#f8d26a">UNSA</text>
+  <text x="90" y="162" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.8" fill="#cbd5e1">AREQUIPA • 1828</text>
+</svg>

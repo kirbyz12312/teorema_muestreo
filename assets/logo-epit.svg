@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="Logo EPIT - Escuela Profesional de Ingeniería de Telecomunicaciones">
+  <defs>
+    <linearGradient id="epitCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <radialGradient id="epitBg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#0f2942"/>
+      <stop offset="100%" stop-color="#070d1f"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Hexagon Frame -->
+  <polygon points="90,10 160,50 160,130 90,170 20,130 20,50"
+           fill="url(#epitBg)" stroke="url(#epitCyan)" stroke-width="3"/>
+  <polygon points="90,19 152,55 152,125 90,161 28,125 28,55"
+           fill="none" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.2"/>
+
+  <!-- Transmission Tower & RF Waves -->
+  <path d="M90 54 L76 114 M90 54 L104 114 M79 98 H101 M83 82 H97"
+        stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="90" cy="51" r="4.5" fill="#22d3ee"/>
+
+  <!-- RF Arcs -->
+  <path d="M74 42 A20 20 0 0 0 74 62" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M64 34 A32 32 0 0 0 64 70" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  <path d="M106 42 A20 20 0 0 1 106 62" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M116 34 A32 32 0 0 1 116 70" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Sampled Sine / Signal Pulse Base -->
+  <path d="M44 126 Q62 110 78 126 T112 126 T136 120"
+        fill="none" stroke="url(#epitCyan)" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="56" cy="119" r="2.5" fill="#34d399"/>
+  <circle cx="78" cy="126" r="2.5" fill="#34d399"/>
+  <circle cx="100" cy="132" r="2.5" fill="#34d399"/>
+  <circle cx="122" cy="121" r="2.5" fill="#34d399"/>
+
+  <!-- Label -->
+  <text x="90" y="148" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="14" font-weight="800" letter-spacing="3.5" fill="#f8fafc">EPIT</text>
+  <text x="90" y="32" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="1.5" fill="#38bdf8">TELECOM • UNSA</text>
+</svg>

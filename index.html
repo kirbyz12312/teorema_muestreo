@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teorema de Muestreo de Nyquist-Shannon | UNSA — EPIT</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for Mathematical Equations -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <!-- Prism.js for MATLAB & Python Syntax Highlighting -->
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-clike.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-matlab.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Ambient Background & Animated Nyquist Signal Canvas -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+  </div>
+  <canvas id="bg-signals-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Progress Bar -->
+  <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="13" aria-valuenow="1">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="menuToggleBtn" title="Abrir índice por expositor (M)" aria-label="Abrir índice">
+        <span>☰</span>
+        <span>Índice</span>
+      </button>
+      <span class="brand-pill">⚡ NYQUIST LAB • EPIT</span>
+    </div>
+
+    <div class="topbar-center">
+      <span class="section-title-mini" id="topbarSectionTitle">Portada Principal</span>
+    </div>
+
+    <div class="topbar-right">
+      <button class="icon-btn" id="prevSlideBtn" title="Diapositiva anterior (←)" aria-label="Anterior">←</button>
+      <div class="slide-counter" id="slideCounter">01 / 13</div>
+      <button class="icon-btn" id="nextSlideBtn" title="Siguiente diapositiva (→)" aria-label="Siguiente">→</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Pantalla completa (F)" aria-label="Pantalla completa">⛶</button>
+    </div>
+  </header>
+
+  <!-- Collapsible Sidebar Drawer (Index by Expositor) -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Índice de la presentación">
+    <div class="sidebar-header">
+      <h2>Índice por Expositor</h2>
+      <button class="icon-btn" id="sidebarCloseBtn" aria-label="Cerrar índice">✕</button>
+    </div>
+
+    <nav class="sidebar-list" id="sidebarList">
+      <div class="sidebar-group-label">Inicio</div>
+      <button class="sidebar-item active" data-slide="0">
+        <span class="sidebar-num">01</span>
+        <span class="sidebar-item-text">Portada Principal — UNSA / EPIT</span>
+      </button>
+
+      <div class="sidebar-group-label">Expositor 1 • Gutierrez Barrionuevo, Henry Andre</div>
+      <button class="sidebar-item" data-slide="1">
+        <span class="sidebar-num">02</span>
+        <span class="sidebar-item-text">Señales Continuas vs. Discretas y Dominio de Frecuencia</span>
+      </button>
+      <button class="sidebar-item" data-slide="2">
+        <span class="sidebar-num">03</span>
+        <span class="sidebar-item-text">Tren de Impulsos de Dirac e Importancia Telecom</span>
+      </button>
+
+      <div class="sidebar-group-label">Expositor 2 • Gutierrez Ccolqque, Franco Arturo</div>
+      <button class="sidebar-item" data-slide="3">
+        <span class="sidebar-num">04</span>
+        <span class="sidebar-item-text">Teorema de Nyquist-Shannon y Condición Fundamental</span>
+      </button>
+      <button class="sidebar-item" data-slide="4">
+        <span class="sidebar-num">05</span>
+        <span class="sidebar-item-text">Visualización Teórica y Código (MATLAB / Python)</span>
+      </button>
+
+      <div class="sidebar-group-label">Expositor 3 • Quispe Flores, Benjamín Eduardo</div>
+      <button class="sidebar-item" data-slide="5">
+        <span class="sidebar-num">06</span>
+        <span class="sidebar-item-text">Interpretación Espectral y Fenómeno del Aliasing</span>
+      </button>
+      <button class="sidebar-item" data-slide="6">
+        <span class="sidebar-num">07</span>
+        <span class="sidebar-item-text">Comparativa Espectral y FFT Multi-tono (MATLAB / Python)</span>
+      </button>
+
+      <div class="sidebar-group-label">Expositor 4 • Quispe Yncarroque, Alex Cesar</div>
+      <button class="sidebar-item" data-slide="7">
+        <span class="sidebar-num">08</span>
+        <span class="sidebar-item-text">Reconstrucción Ideal (Fórmula de Whittaker-Shannon)</span>
+      </button>
+      <button class="sidebar-item" data-slide="8">
+        <span class="sidebar-num">09</span>
+        <span class="sidebar-item-text">Superposición de Pulsos Sinc y Código (MATLAB / Python)</span>
+      </button>
+
+      <div class="sidebar-group-label">Expositor 5 • Uturunco Cuela, Zaul Francisco</div>
+      <button class="sidebar-item" data-slide="9">
+        <span class="sidebar-num">10</span>
+        <span class="sidebar-item-text">Simulador Interactivo en Tiempo Real (60 FPS)</span>
+      </button>
+      <button class="sidebar-item" data-slide="10">
+        <span class="sidebar-num">11</span>
+        <span class="sidebar-item-text">Simulación SDR en GNU Radio Companion (GRC)</span>
+      </button>
+
+      <div class="sidebar-group-label">Expositor 6 • Villalta Checalla, Gianluigi Jeremy</div>
+      <button class="sidebar-item" data-slide="11">
+        <span class="sidebar-num">12</span>
+        <span class="sidebar-item-text">Filtros Anti-Aliasing y Sobremuestreo (Oversampling)</span>
+      </button>
+      <button class="sidebar-item" data-slide="12">
+        <span class="sidebar-num">13</span>
+        <span class="sidebar-item-text">Conclusiones Finales y Síntesis de Ingeniería</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span>Navegación: <kbd>←</kbd> <kbd>→</kbd></span>
+      <span>Pantalla: <kbd>F</kbd> • Índice: <kbd>M</kbd></span>
+    </div>
+  </aside>
+
+  <!-- Main Presentation Viewport -->
+  <main class="deck-viewport" id="deckViewport">
+
+    <!-- ==================== SLIDE 1: PORTADA ==================== -->
+    <section class="slide cover-slide active" data-title="Portada Principal">
+      <div class="cover-institution">
+        <div class="logo-slot" title="Escudo UNSA">
+          <img src="logos/Escudo_UNSA.png" alt="Logo Universidad Nacional de San Agustín de Arequipa" />
+        </div>
+
+        <div class="institution-text">
+          <div class="univ">Universidad Nacional de San Agustín de Arequipa (UNSA)</div>
+          <div class="school">Escuela Profesional de Ingeniería de Telecomunicaciones (EPIT)</div>
+          <span class="meta-tag">Procesamiento Digital de Señales &bull; Teoría de Comunicaciones</span>
+        </div>
+
+        <div class="logo-slot" title="Logo EPIT">
+          <img src="logos/LOGO_EPIT.png" alt="Logo Escuela Profesional de Ingeniería de Telecomunicaciones" />
+        </div>
+      </div>
+
+      <div class="cover-hero">
+        <div class="cover-pill">Presentación Académica Interactiva &bull; Nivel Universitario</div>
+        <h1 class="cover-title">
+          Teorema de Muestreo de Nyquist-Shannon: Fundamentos, Análisis Espectral, Simulación y Aplicaciones en Telecomunicaciones
+        </h1>
+      </div>
+
+      <div class="cover-members-box">
+        <div class="cover-members-title">
+          <span>Integrantes (Orden Alfabético por Apellido)</span>
+          <span>Click en un expositor para ir a su bloque</span>
+        </div>
+        <div class="members-grid">
+          <div class="member-card" data-goto="1">
+            <span class="member-badge">Expositor 1</span>
+            <span class="member-name">Gutierrez Barrionuevo, Henry Andre</span>
+          </div>
+          <div class="member-card" data-goto="3">
+            <span class="member-badge">Expositor 2</span>
+            <span class="member-name">Gutierrez Ccolqque, Franco Arturo</span>
+          </div>
+          <div class="member-card" data-goto="5">
+            <span class="member-badge">Expositor 3</span>
+            <span class="member-name">Quispe Flores, Benjamín Eduardo</span>
+          </div>
+          <div class="member-card" data-goto="7">
+            <span class="member-badge">Expositor 4</span>
+            <span class="member-name">Quispe Yncarroque, Alex Cesar</span>
+          </div>
+          <div class="member-card" data-goto="9">
+            <span class="member-badge">Expositor 5</span>
+            <span class="member-name">Uturunco Cuela, Zaul Francisco</span>
+          </div>
+          <div class="member-card" data-goto="11">
+            <span class="member-badge">Expositor 6</span>
+            <span class="member-name">Villalta Checalla, Gianluigi Jeremy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <div class="cover-hints">
+          <span><kbd>←</kbd> <kbd>→</kbd> Cambiar diapositiva</span>
+          <span><kbd>F</kbd> Pantalla completa</span>
+          <span><kbd>M</kbd> Índice por expositor</span>
+        </div>
+        <button class="cta-btn" id="startDeckBtn">
+          <span>Iniciar Exposición</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: BLOQUE 1 (1/2) ==================== -->
+    <section class="slide" data-title="Bloque 1 — Saberes Previos: Señales y Espectro">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 1 &bull; Fundamentos Matemáticos</div>
+          <h2 class="slide-title">Saberes Previos: Señales Continuas vs. Discretas y Dominio de la Frecuencia</h2>
+        </div>
+        <div class="expositor-badge" data-exp="1">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 1</span>
+          <span class="expositor-name">Gutierrez Barrionuevo, Henry Andre</span>
+        </div>
+      </div>
+
+      <div class="slide-body grid-2-weighted">
+        <div class="stack-col">
+          <div class="glass-card accent-cyan">
+            <h3>1. Señal Analógica vs. Señal Muestreada</h3>
+            <p>
+              Una señal continua en el tiempo $x(t)$ posee amplitud definida para todo $t \in \mathbb{R}$. Al pasar por un muestreador uniforme de período $T_s$ (y frecuencia de muestreo $f_s = 1/T_s$), se obtiene la secuencia discreta:
+            </p>
+            <div class="math-box math-center">
+              $$x[n] = x(nT_s), \quad n \in \mathbb{Z}, \quad T_s = \frac{1}{f_s}$$
+            </div>
+            <ul>
+              <li><strong>$T_s$ (Período de muestreo):</strong> intervalo temporal entre capturas consecutivas (segundos).</li>
+              <li><strong>$f_s$ (Frecuencia de muestreo):</strong> número de muestras adquiridas por segundo ($\text{Hz}$ o $\text{SPS}$).</li>
+            </ul>
+          </div>
+
+          <div class="glass-card accent-indigo">
+            <h3>2. Transformada de Fourier y Señales de Banda Limitada</h3>
+            <p>
+              La representación espectral $X(f)$ descompone la señal en sus componentes frecuenciales mediante la Transformada de Fourier continua:
+            </p>
+            <div class="math-box math-center">
+              $$X(f) = \int_{-\infty}^{\infty} x(t)\, e^{-j 2\pi f t}\,dt$$
+            </div>
+            <p>
+              Decimos que $x(t)$ es de <strong>banda limitada</strong> con ancho de banda $B$ (o frecuencia máxima $f_{\max} = B$) si su espectro cumple:
+            </p>
+            <div class="math-box math-center">
+              $$X(f) = 0 \quad \text{para todo } |f| > B$$
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-card">
+          <div class="canvas-card-header">
+            <span>Representación Dual: Tiempo $x(t) \rightarrow x[n]$ y Espectro Limitado $|X(f)|$</span>
+            <div class="canvas-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#22d3ee"></span>$x(t)$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>$x[n]$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#818cf8"></span>$|X(f)|$</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasBlock1Signals"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: BLOQUE 1 (2/2) ==================== -->
+    <section class="slide" data-title="Bloque 1 — Tren de Impulsos de Dirac e Importancia Telecom">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 1 &bull; Modelado Matemático del Muestreo</div>
+          <h2 class="slide-title">Muestreo Ideal mediante el Tren de Impulsos de Dirac</h2>
+        </div>
+        <div class="expositor-badge" data-exp="1">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 1</span>
+          <span class="expositor-name">Gutierrez Barrionuevo, Henry Andre</span>
+        </div>
+      </div>
+
+      <div class="slide-body grid-2">
+        <div class="stack-col">
+          <div class="glass-card accent-cyan">
+            <h3>3. Modelado con el Peine de Dirac (Impulso Ideal)</h3>
+            <p>
+              Para analizar el muestreo en el dominio continuo y aplicar la Transformada de Fourier, modelamos el muestreador ideal multiplicando $x(t)$ por un <strong>tren de impulsos periódicos de Dirac</strong> $s(t)$:
+            </p>
+            <div class="math-box math-center">
+              $$s(t) = \sum_{n=-\infty}^{\infty} \delta(t - nT_s)$$
+            </div>
+            <p>Por la propiedad de muestreo de la delta de Dirac ($x(t)\delta(t-t_0) = x(t_0)\delta(t-t_0)$), la señal muestreada ideal $x_s(t)$ resulta:</p>
+            <div class="math-box math-center">
+              $$x_s(t) = x(t)\cdot s(t) = \sum_{n=-\infty}^{\infty} x(nT_s)\,\delta(t - nT_s)$$
+            </div>
+          </div>
+
+          <div class="telecom-card">
+            <div class="telecom-card-title">📡 Importancia en Ingeniería de Telecomunicaciones</div>
+            <ul>
+              <li><strong>Conversión A/D en receptores digitales:</strong> Todo enlace moderno (4G/5G, Wi-Fi, satélites) convierte la señal de FI o banda base a muestras discretas para su demodulación por DSP.</li>
+              <li><strong>Digitalización de voz (Estándar ITU-T G.711):</strong> La voz telefónica se limita a $300\text{–}3400\text{ Hz}$ ($B \approx 3.4\text{ kHz}$) y se muestrea universalmente a $f_s = 8\text{ kHz}$ ($T_s = 125\,\mu\text{s}$).</li>
+              <li><strong>Gestión eficiente del espectro radioeléctrico:</strong> Conocer el ancho de banda $B$ permite asignar canales sin desperdiciar tasa de muestreo ni potencia de procesamiento.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="canvas-card">
+          <div class="canvas-card-header">
+            <span>Producto Temporal: $x(t) \times s(t) = x_s(t)$</span>
+            <div class="canvas-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#38bdf8"></span>$x(t)$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>$\delta(t - nT_s)$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>$x_s(t)$</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasBlock1Dirac"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: BLOQUE 2 (1/2) ==================== -->
+    <section class="slide" data-title="Bloque 2 — El Teorema de Muestreo y Condición Fundamental">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 2 &bull; Teorema de Nyquist-Shannon</div>
+          <h2 class="slide-title">El Teorema de Muestreo y su Condición Fundamental</h2>
+        </div>
+        <div class="expositor-badge" data-exp="2">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 2</span>
+          <span class="expositor-name">Gutierrez Ccolqque, Franco Arturo</span>
+        </div>
+      </div>
+
+      <div class="slide-body">
+        <div class="glass-card accent-indigo">
+          <h3>Enunciado Formal (Whittaker – Nyquist – Kotelnikov – Shannon)</h3>
+          <p>
+            <em>&ldquo;Una señal continua en el tiempo $x(t)$ de banda limitada tal que $X(f) = 0$ para $|f| > B$ queda completamente determinada por sus muestras uniformes $x(nT_s)$ tomadas a intervalos $T_s = 1/f_s$, y puede reconstruirse de forma exacta siempre que la frecuencia de muestreo cumpla:&rdquo;</em>
+          </p>
+          <div class="math-box math-center">
+            $$f_s > 2B \qquad \text{(o de forma práctica para tonos finitos: } f_s \ge 2f_{\max}\text{)}$$
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card accent-cyan">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>Tasa de Nyquist</h3>
+              <span class="pill-tag">Propiedad de la Señal</span>
+            </div>
+            <div class="math-box math-center">
+              $$f_{\text{Nyquist}} = 2B = 2f_{\max}$$
+            </div>
+            <p>
+              Es la <strong>frecuencia mínima de muestreo</strong> requerida teóricamente para evitar pérdida de información. Depende exclusivamente del ancho de banda $B$ de la señal analógica.
+            </p>
+          </div>
+
+          <div class="glass-card accent-violet">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>Frecuencia de Nyquist</h3>
+              <span class="pill-tag indigo">Propiedad del Sistema ADC</span>
+            </div>
+            <div class="math-box math-center">
+              $$f_{N} = \frac{f_s}{2}$$
+            </div>
+            <p>
+              Es la <strong>máxima frecuencia no distorsionada</strong> que puede representar un sistema que opera a $f_s$. También define la frontera de la primera zona de Nyquist $[-f_s/2, +f_s/2]$ (frecuencia de plegamiento o <em>folding</em>).
+            </p>
+          </div>
+        </div>
+
+        <div class="telecom-card">
+          <div class="telecom-card-title">📡 Importancia en Ingeniería de Telecomunicaciones</div>
+          <p>
+            <strong>Dimensionamiento de ADC/DAC y tasa de bits PCM:</strong> En un transceptor RF o enlace telefónico PCM, $f_s$ fija el reloj del conversor y determina directamente la tasa binaria del canal: $R_b = n_{\text{bits}} \cdot f_s$. Por ejemplo, en telefonía G.711 ($f_s = 8\text{ kHz}$, $n = 8\text{ bits/muestra}$) se obtiene $R_b = 64\text{ kbps}$, mientras que en estaciones base 5G NR (ancho de banda de $100\text{ MHz}$) se requieren ADC de cientos de $\text{MSPS}$.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: BLOQUE 2 (2/2) ==================== -->
+    <section class="slide" data-title="Bloque 2 — Gráfica Teórica y Código MATLAB / Python">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 2 &bull; Verificación Teórica y Computacional</div>
+          <h2 class="slide-title">Discretización Respetando la Tasa de Nyquist ($f_s > 2f_0$)</h2>
+        </div>
+        <div class="expositor-badge" data-exp="2">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 2</span>
+          <span class="expositor-name">Gutierrez Ccolqque, Franco Arturo</span>
+        </div>
+      </div>
+
+      <div class="slide-body grid-2">
+        <div class="canvas-card">
+          <div class="canvas-card-header">
+            <span>Comparativa: Muestreo Seguro ($f_s = 5 f_0$) vs. Límite Crítico ($f_s = 2 f_0$)</span>
+            <div class="canvas-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#22d3ee"></span>$f_s > 2f_0$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>$f_s = 2f_0$ (fase crítica)</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasBlock2Nyquist"></canvas>
+          </div>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+            Nota: Si $f_s = 2f_0$ exactamente y se muestrea un seno en sus cruces por cero ($\sin(n\pi)=0$), toda la secuencia discreta se anula. Por ello se exige estrictamente $f_s > 2B$.
+          </p>
+        </div>
+
+        <div class="code-panel" data-code-group="block2">
+          <div class="code-toolbar">
+            <div class="code-tabs">
+              <button class="code-tab active" data-lang="matlab">MATLAB</button>
+              <button class="code-tab" data-lang="python">Python (NumPy/Matplotlib)</button>
+            </div>
+            <button class="copy-btn">📋 Copiar</button>
+          </div>
+          <div class="code-content active" data-lang="matlab">
+<pre><code class="language-matlab">% Bloque 2: Muestreo respetando la condicion de Nyquist (fs > 2*f0)
+f0 = 10;                  % Frecuencia de la senal analogica (Hz)
+fs_nyquist = 2 * f0;      % Tasa de Nyquist = 20 Hz
+fs = 50;                  % Frecuencia de muestreo segura (fs > 2*f0)
+
+t_cont = 0:0.0005:0.3;    % Tiempo continuo de referencia
+x_cont = sin(2*pi*f0*t_cont);
+
+Ts = 1/fs;
+n = 0:floor(0.3/Ts);      % Indices discretos
+t_samp = n * Ts;
+x_samp = sin(2*pi*f0*t_samp);
+
+figure;
+plot(t_cont, x_cont, 'c-', 'LineWidth', 1.8); hold on;
+stem(t_samp, x_samp, 'g', 'filled', 'LineWidth', 1.4);
+title(sprintf('Muestreo de senal f0=%d Hz con fs=%d Hz (> 2*f0)', f0, fs));
+xlabel('Tiempo (s)'); ylabel('Amplitud');
+legend('Senal continua x(t)', 'Muestras x[n]'); grid on;</code></pre>
+          </div>
+          <div class="code-content" data-lang="python">
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Bloque 2: Discretizacion respetando la tasa de Nyquist
+f0 = 10.0                 # Frecuencia de la senal (Hz)
+fs_nyquist = 2 * f0       # Tasa de Nyquist = 20 Hz
+fs = 50.0                 # Frecuencia de muestreo (fs > 2*f0)
+
+t_cont = np.linspace(0, 0.3, 1000)
+x_cont = np.sin(2 * np.pi * f0 * t_cont)
+
+Ts = 1.0 / fs
+t_samp = np.arange(0, 0.3 + Ts/2, Ts)
+x_samp = np.sin(2 * np.pi * f0 * t_samp)
+
+plt.figure(figsize=(8, 4))
+plt.plot(t_cont, x_cont, label=f'x(t) continua ({f0} Hz)')
+plt.stem(t_samp, x_samp, linefmt='g-', markerfmt='go',
+         basefmt='k-', label=f'x[n] muestreada (fs={fs} Hz)')
+plt.title('Teorema de Muestreo: Condicion fs > 2*f0')
+plt.xlabel('Tiempo [s]'); plt.ylabel('Amplitud')
+plt.grid(True); plt.legend(); plt.show()</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: BLOQUE 3 (1/2) ==================== -->
+    <section class="slide" data-title="Bloque 3 — Interpretación Espectral y Aliasing">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 3 &bull; Análisis en Frecuencia</div>
+          <h2 class="slide-title">Interpretación Espectral y el Fenómeno del Aliasing</h2>
+        </div>
+        <div class="expositor-badge" data-exp="3">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 3</span>
+          <span class="expositor-name">Quispe Flores, Benjamín Eduardo</span>
+        </div>
+      </div>
+
+      <div class="slide-body grid-2">
+        <div class="stack-col">
+          <div class="glass-card accent-violet">
+            <h3>1. Deducción del Espectro Muestreado $X_s(f)$</h3>
+            <p>
+              La Transformada de Fourier del tren de impulsos $s(t) = \sum_{n=-\infty}^{\infty}\delta(t-nT_s)$ es otro tren de impulsos en frecuencia:
+              $S(f) = \frac{1}{T_s} \sum_{k=-\infty}^{\infty} \delta(f - k f_s)$.
+            </p>
+            <p>Por el teorema de la convolución ($x_s(t)=x(t)s(t) \Longleftrightarrow X_s(f) = X(f) * S(f)$):</p>
+            <div class="math-box math-center">
+              $$X_s(f) = \frac{1}{T_s} \sum_{k=-\infty}^{\infty} X(f - k f_s)$$
+            </div>
+            <p>El muestreo en el tiempo genera <strong>réplicas espectrales periódicas</strong> de $X(f)$ centradas en múltiplos enteros de $f_s$ ($\pm f_s, \pm 2f_s, \dots$).</p>
+          </div>
+
+          <div class="glass-card accent-cyan">
+            <h3>2. Solapamiento y Frecuencia Falsa (<em>Aliasing</em>)</h3>
+            <p>Cuando $f_s < 2B$, las réplicas adyacentes se superponen dentro de la banda base $[-f_s/2, +f_s/2]$:</p>
+            <div class="math-box math-center">
+              $$f_{\text{alias}} = \min_{k \in \mathbb{Z}} |f_0 - k f_s| \quad \text{tal que } f_{\text{alias}} \le \frac{f_s}{2}$$
+            </div>
+            <p>Una señal de alta frecuencia $f_0 > f_s/2$ se <strong>pliega</strong> (<em>folding</em>) y aparece indistinguible de una frecuencia baja falsa $f_{\text{alias}}$.</p>
+          </div>
+        </div>
+
+        <div class="stack-col" style="justify-content:space-between;">
+          <div class="glass-card accent-indigo">
+            <h3>Ejemplo Numérico Rápido de Plegamiento</h3>
+            <ul>
+              <li>Sea un tono interferente en $f_0 = 18\text{ Hz}$ muestreado a $f_s = 25\text{ Hz}$ (Nyquist = $12.5\text{ Hz}$).</li>
+              <li>Como $18 > 12.5$, ocurre aliasing con $k = 1$:</li>
+            </ul>
+            <div class="math-box math-center">
+              $$f_{\text{alias}} = |18 - 1\cdot 25| = 7\text{ Hz}$$
+            </div>
+            <p>El receptor digital interpreta erróneamente un tono de $18\text{ Hz}$ como una señal legítima de $7\text{ Hz}$ con inversión de fase.</p>
+          </div>
+
+          <div class="telecom-card">
+            <div class="telecom-card-title">📡 Importancia en Ingeniería de Telecomunicaciones</div>
+            <ul>
+              <li><strong>Receptores Superheterodinos y SDR:</strong> El aliasing inyecta frecuencias imagen y canales adyacentes directamente sobre la señal deseada en banda base, causando <strong>interferencia cocanal</strong> irrecuperable por software.</li>
+              <li><strong>Conversores de RF directa (Subsampling):</strong> En receptores SDR avanzados (<em>bandpass sampling</em>), se utiliza el aliasing de manera controlada para trasladar portadoras de FI a banda base sin mezcladores analógicos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: BLOQUE 3 (2/2) ==================== -->
+    <section class="slide" data-title="Bloque 3 — Comparativa Espectral y FFT Multi-tono">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 3 &bull; Simulación Espectral y FFT</div>
+          <h2 class="slide-title">Solapamiento Espectral y Simulación FFT Multi-tono con Aliasing</h2>
+        </div>
+        <div class="expositor-badge" data-exp="3">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 3</span>
+          <span class="expositor-name">Quispe Flores, Benjamín Eduardo</span>
+        </div>
+      </div>
+
+      <div class="slide-body grid-2">
+        <div class="canvas-card">
+          <div class="canvas-card-header">
+            <span>Réplicas Espectrales: Sin Aliasing ($f_s > 2B$) vs. Con Aliasing ($f_s < 2B$)</span>
+            <div class="canvas-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#22d3ee"></span>Banda Base</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#818cf8"></span>Réplicas $k\neq 0$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#f43f5e"></span>Solapamiento</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasBlock3Spectrum"></canvas>
+          </div>
+        </div>
+
+        <div class="code-panel" data-code-group="block3">
+          <div class="code-toolbar">
+            <div class="code-tabs">
+              <button class="code-tab active" data-lang="matlab">MATLAB (FFT)</button>
+              <button class="code-tab" data-lang="python">Python (NumPy FFT)</button>
+            </div>
+            <button class="copy-btn">📋 Copiar</button>
+          </div>
+          <div class="code-content active" data-lang="matlab">
+<pre><code class="language-matlab">% Bloque 3: Senal multi-tono (10 Hz + 42 Hz) muestreada a fs = 50 Hz
+fs = 50;                 % Frecuencia de Nyquist = 25 Hz
+N = 512;
+t = (0:N-1)/fs;
+
+% 10 Hz < 25 Hz (sin aliasing) | 42 Hz > 25 Hz -> f_alias = |42 - 50| = 8 Hz
+x = 1.0*cos(2*pi*10*t) + 0.8*cos(2*pi*42*t);
+
+X = abs(fft(x))/N;
+f = (0:N/2)*(fs/N);
+P1 = X(1:N/2+1);
+P1(2:end-1) = 2*P1(2:end-1);
+
+stem(f, P1, 'm', 'filled', 'LineWidth', 1.4);
+title('Espectro FFT: Tono de 42 Hz aparece como alias en 8 Hz');
+xlabel('Frecuencia (Hz)'); ylabel('Magnitud |X(f)|');
+xlim([0 fs/2]); grid on;</code></pre>
+          </div>
+          <div class="code-content" data-lang="python">
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Bloque 3: Analisis FFT multi-tono con fenomeno de aliasing
+fs = 50.0                 # Frecuencia de muestreo (Nyquist = 25 Hz)
+N = 512
+t = np.arange(N) / fs
+
+# Tono 1: 10 Hz (valido) | Tono 2: 42 Hz (alias esperado = |42 - 50| = 8 Hz)
+x = 1.0 * np.cos(2 * np.pi * 10 * t) + 0.8 * np.cos(2 * np.pi * 42 * t)
+
+freqs = np.fft.rfftfreq(N, d=1/fs)
+mag = (2.0 / N) * np.abs(np.fft.rfft(x))
+
+plt.figure(figsize=(8, 4))
+plt.stem(freqs, mag, basefmt='k-')
+plt.axvline(fs/2, color='r', linestyle='--', label='Frecuencia de Nyquist (25 Hz)')
+plt.title('FFT Multi-tono: 42 Hz se pliega a f_alias = 8 Hz')
+plt.xlabel('Frecuencia [Hz]'); plt.ylabel('Magnitud')
+plt.xlim(0, fs/2); plt.grid(True); plt.legend(); plt.show()</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: BLOQUE 4 (1/2) ==================== -->
+    <section class="slide" data-title="Bloque 4 — Reconstrucción Ideal (Whittaker-Shannon)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 4 &bull; Interpolación Cardinal</div>
+          <h2 class="slide-title">Reconstrucción Ideal de la Señal (Fórmula de Whittaker-Shannon)</h2>
+        </div>
+        <div class="expositor-badge" data-exp="4">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 4</span>
+          <span class="expositor-name">Quispe Yncarroque, Alex Cesar</span>
+        </div>
+      </div>
+
+      <div class="slide-body grid-2">
+        <div class="stack-col">
+          <div class="glass-card accent-emerald">
+            <h3>1. Filtrado Paso Bajo Ideal en Frecuencia</h3>
+            <p>
+              Si se cumple $f_s > 2B$, las réplicas espectrales no se solapan. Para recuperar $X(f)$ desde $X_s(f) = \frac{1}{T_s}\sum_k X(f-kf_s)$, aplicamos un filtro paso bajo ideal con ganancia $T_s$ y frecuencia de corte $f_c = f_s/2$:
+            </p>
+            <div class="math-box math-center">
+              $$H(f) = T_s\,\text{rect}\!\left(\frac{f}{f_s}\right) = \begin{cases} T_s, & |f| \le f_s/2 \\ 0, & |f| > f_s/2 \end{cases}$$
+            </div>
+            <p>Su respuesta al impulso en el tiempo es $h(t) = \mathcal{F}^{-1}\{H(f)\} = \text{sinc}(t/T_s)$, donde $\text{sinc}(u) = \frac{\sin(\pi u)}{\pi u}$.</p>
+          </div>
+
+          <div class="glass-card accent-cyan">
+            <h3>2. Fórmula de Interpolación de Whittaker-Shannon</h3>
+            <p>Convolucionando $x_s(t)$ con $h(t)$ se obtiene la reconstrucción exacta en el dominio del tiempo:</p>
+            <div class="math-box math-center">
+              $$x(t) = \sum_{n=-\infty}^{\infty} x(nT_s)\,\text{sinc}\!\left(\frac{t - nT_s}{T_s}\right)$$
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-col" style="justify-content:space-between;">
+          <div class="glass-card accent-indigo">
+            <h3>3. Propiedad de Ortogonalidad y Cruces por Cero</h3>
+            <p>
+              Cada pulso cardinal $\phi_n(t) = \text{sinc}\!\left(\frac{t - nT_s}{T_s}\right)$ vale exactamente $1$ en su propio instante $t = nT_s$ y es exactamente <strong>cero</strong> en todos los demás instantes de muestreo $t = mT_s$ ($m \neq n$):
+            </p>
+            <div class="math-box math-center">
+              $$\text{sinc}(m - n) = \delta_{mn} = \begin{cases} 1, & m = n \\ 0, & m \neq n \end{cases}$$
+            </div>
+            <p>Así, las muestras vecinas nunca perturban el valor de la muestra actual en $t = mT_s$.</p>
+          </div>
+
+          <div class="telecom-card">
+            <div class="telecom-card-title">📡 Importancia en Ingeniería de Telecomunicaciones</div>
+            <p>
+              <strong>Conformación de pulsos (<em>Pulse Shaping</em>) e ISI:</strong> En modulaciones digitales (QPSK, QAM en 4G/5G y cable-módems), el pulso $\text{sinc}$ inspira los filtros <strong>Coseno Alzado (Raised Cosine / RRC)</strong>, que conservan los cruces por cero cada período de símbolo $T_{\text{sym}}$ para eliminar la <strong>Interferencia Intersimbólica (ISI)</strong> manteniendo el ancho de banda acotado.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: BLOQUE 4 (2/2) ==================== -->
+    <section class="slide" data-title="Bloque 4 — Superposición de Pulsos Sinc y Código">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 4 &bull; Interpolación Temporal</div>
+          <h2 class="slide-title">Superposición de Pulsos $\text{sinc}$ e Implementación Computacional</h2>
+        </div>
+        <div class="expositor-badge" data-exp="4">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 4</span>
+          <span class="expositor-name">Quispe Yncarroque, Alex Cesar</span>
+        </div>
+      </div>
+
+      <div class="slide-body grid-2">
+        <div class="canvas-card">
+          <div class="canvas-card-header">
+            <span>Suma de Pulsos $\text{sinc}$ Ponderados y Cruces por Cero en $nT_s$</span>
+            <div class="canvas-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:rgba(129,140,248,0.85)"></span>$x[n]\cdot\text{sinc}$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Muestras $x[n]$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#22d3ee"></span>$x_r(t)$ Suma</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasBlock4Sinc"></canvas>
+          </div>
+        </div>
+
+        <div class="code-panel" data-code-group="block4">
+          <div class="code-toolbar">
+            <div class="code-tabs">
+              <button class="code-tab active" data-lang="matlab">MATLAB</button>
+              <button class="code-tab" data-lang="python">Python (NumPy)</button>
+            </div>
+            <button class="copy-btn">📋 Copiar</button>
+          </div>
+          <div class="code-content active" data-lang="matlab">
+<pre><code class="language-matlab">% Bloque 4: Reconstruccion ideal mediante formula de Whittaker-Shannon
+f0 = 3; fs = 12; Ts = 1/fs;
+t = linspace(-0.2, 0.8, 1200);
+n = -10:15;
+t_n = n * Ts;
+x_n = cos(2*pi*f0*t_n) + 0.4*sin(2*pi*2*f0*t_n);
+
+% Matriz de interpolacion sinc((t - n*Ts)/Ts)
+% En MATLAB, sinc(u) = sin(pi*u)/(pi*u)
+[T_grid, N_grid] = ndgrid(t, t_n);
+SINC_mat = sinc((T_grid - N_grid) / Ts);
+x_rec = SINC_mat * x_n(:);
+
+x_orig = cos(2*pi*f0*t) + 0.4*sin(2*pi*2*f0*t);
+plot(t, x_orig, 'w--', 'LineWidth', 1.2); hold on;
+plot(t, x_rec, 'c-', 'LineWidth', 2.0);
+stem(t_n, x_n, 'g', 'filled');
+xlim([0 0.6]); grid on;
+legend('Original', 'Reconstruida (Whittaker-Shannon)', 'Muestras');</code></pre>
+          </div>
+          <div class="code-content" data-lang="python">
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Bloque 4: Reconstruccion ideal Whittaker-Shannon
+f0, fs = 3.0, 14.0
+Ts = 1.0 / fs
+t = np.linspace(0.0, 0.6, 1000)
+n = np.arange(-12, 22)
+t_n = n * Ts
+x_n = np.cos(2 * np.pi * f0 * t_n) + 0.4 * np.sin(2 * np.pi * 2 * f0 * t_n)
+
+# Nota: np.sinc(u) calcula exactamente sin(pi*u)/(pi*u)
+sinc_matrix = np.sinc((t[:, None] - t_n[None, :]) / Ts)
+x_rec = sinc_matrix @ x_n
+x_orig = np.cos(2 * np.pi * f0 * t) + 0.4 * np.sin(2 * np.pi * 2 * f0 * t)
+
+plt.figure(figsize=(8, 4))
+plt.plot(t, x_orig, '--', alpha=0.6, label='Original x(t)')
+plt.plot(t, x_rec, 'c', linewidth=2, label='Reconstruida (Sinc)')
+plt.stem(t_n, x_n, linefmt='g-', markerfmt='go', basefmt=' ')
+plt.xlim(0, 0.6); plt.grid(True); plt.legend(); plt.show()</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: BLOQUE 5 (SIMULADOR EN VIVO) ==================== -->
+    <section class="slide" data-title="Bloque 5 — Simulador Interactivo en Tiempo Real">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 5 (1/2) &bull; Laboratorio Virtual en Tiempo Real (60 FPS)</div>
+          <h2 class="slide-title">Simulador Interactivo: Tiempo, Espectro y Reconstrucción</h2>
+        </div>
+        <div class="expositor-badge" data-exp="5">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 5</span>
+          <span class="expositor-name">Uturunco Cuela, Zaul Francisco</span>
+        </div>
+      </div>
+
+      <div class="slide-body sim-layout">
+        <!-- Left Controls Panel -->
+        <aside class="sim-controls">
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Frecuencia de señal $f_0$</span>
+              <span class="slider-val" id="valF0">8.0 Hz</span>
+            </div>
+            <input type="range" id="sliderF0" min="1" max="30" step="0.5" value="8" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Frecuencia de muestreo $f_s$</span>
+              <span class="slider-val" id="valFs">28.0 Hz</span>
+            </div>
+            <input type="range" id="sliderFs" min="2" max="70" step="0.5" value="28" />
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>Mostrar pulsos $\text{sinc}$ individuales</span>
+              <span class="toggle-switch">
+                <input type="checkbox" id="toggleSinc" checked />
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+            <label class="toggle-item">
+              <span>Mostrar curva reconstruida $x_r(t)$</span>
+              <span class="toggle-switch">
+                <input type="checkbox" id="toggleRecon" checked />
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div>
+            <div class="math-label" style="margin-bottom:6px;">Escenarios Preestablecidos</div>
+            <div class="preset-grid">
+              <button class="preset-btn active" data-f0="8" data-fs="28">Muestreo Óptimo<br><small style="color:var(--text-muted)">$f_0=8$, $f_s=28$</small></button>
+              <button class="preset-btn" data-f0="10" data-fs="20">Límite de Nyquist<br><small style="color:var(--text-muted)">$f_s = 2f_0 = 20$</small></button>
+              <button class="preset-btn" data-f0="14" data-fs="18">Submuestreo (Aliasing)<br><small style="color:var(--text-muted)">$f_0=14$, $f_s=18$</small></button>
+              <button class="preset-btn" data-f0="10" data-fs="10">Efecto Estroboscópico<br><small style="color:var(--text-muted)">$f_s = f_0 = 10$</small></button>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:10px 12px; font-size:0.78rem;">
+            <strong style="color:var(--cyan);">Guía rápida de observación:</strong>
+            <span style="color:var(--text-secondary);" id="simExplanation">
+              Con $f_s = 28\text{ Hz} > 2f_0 = 16\text{ Hz}$, las réplicas quedan fuera de $[-14, +14]\text{ Hz}$ y la reconstrucción Whittaker-Shannon coincide con $x(t)$.
+            </span>
+          </div>
+        </aside>
+
+        <!-- Right Live Metrics + Synchronized Dual Canvases -->
+        <div class="sim-right">
+          <div class="metrics-bar">
+            <div class="metric-chip">
+              <span class="metric-label">Señal $f_0$</span>
+              <span class="metric-value" id="mF0">8.0 Hz</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">Muestreo $f_s$</span>
+              <span class="metric-value" id="mFs">28.0 Hz</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">Tasa Nyquist $2f_0$</span>
+              <span class="metric-value" id="mRate">16.0 Hz</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">Frec. Nyquist $f_s/2$</span>
+              <span class="metric-value" id="mNyq">14.0 Hz</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">$f_{\text{alias}}$ Detectada</span>
+              <span class="metric-value" id="mAlias">Ninguna</span>
+            </div>
+            <div class="status-badge optimal" id="mStatus">MUESTREO ÓPTIMO</div>
+          </div>
+
+          <div class="sim-canvases">
+            <div class="canvas-card">
+              <div class="canvas-card-header">
+                <span>1. Dominio del Tiempo: $x(t)$, Muestras $x[n]$ y Reconstrucción $x_r(t)$</span>
+                <div class="canvas-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#38bdf8"></span>Original $x(t)$</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Muestras $x[n]$</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Reconstruida $x_r(t)$</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:rgba(168,85,247,0.7)"></span>Pulsos $\text{sinc}$</span>
+                </div>
+              </div>
+              <div class="canvas-wrap" style="min-height:145px;">
+                <canvas id="simTimeCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="canvas-card">
+              <div class="canvas-card-header">
+                <span>2. Dominio de la Frecuencia: Espectro $\pm f_0$, Réplicas $\pm f_0 + k f_s$ y Ventana $[-f_s/2, +f_s/2]$</span>
+                <div class="canvas-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#22d3ee"></span>Original $\pm f_0$</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#818cf8"></span>Réplicas $k \neq 0$</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#f43f5e"></span>Alias en Banda Base</span>
+                </div>
+              </div>
+              <div class="canvas-wrap" style="min-height:145px;">
+                <canvas id="simFreqCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: BLOQUE 5 (2/2) — GNU RADIO ==================== -->
+    <section class="slide" data-title="Bloque 5 — Flujo en GNU Radio Companion (GRC)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 5 (2/2) &bull; Simulación en Software Defined Radio</div>
+          <h2 class="slide-title">Implementación en GNU Radio Companion (GRC): Flujo y <code>top_block.py</code></h2>
+        </div>
+        <div class="expositor-badge" data-exp="5">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 5</span>
+          <span class="expositor-name">Uturunco Cuela, Zaul Francisco</span>
+        </div>
+      </div>
+
+      <div class="slide-body" style="gap:12px;">
+        <!-- Interactive GRC Flowgraph -->
+        <div class="grc-workspace">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="math-label" style="margin:0;">Diagrama de Flujo Interactivo GNU Radio Companion (Haz clic en cada bloque)</span>
+            <span class="pill-tag">Float32 Stream (Naranja) &bull; samp_rate = 32 kHz</span>
+          </div>
+
+          <div class="grc-flow-scroll">
+            <div class="grc-flow">
+              <div class="grc-block selected" data-grc="source">
+                <div class="grc-block-title">Signal Source</div>
+                <div class="grc-block-param">Sample Rate: samp_rate<br>Waveform: Cosine<br>Frequency: f0 (1k–15k)</div>
+                <div class="grc-port-out"></div>
+              </div>
+
+              <div class="grc-wire"></div>
+
+              <div class="grc-block" data-grc="throttle">
+                <div class="grc-block-title">Throttle</div>
+                <div class="grc-block-param">Type: Float<br>Sample Rate: samp_rate</div>
+                <div class="grc-port-in"></div>
+                <div class="grc-port-out"></div>
+              </div>
+
+              <div class="grc-wire"></div>
+
+              <div class="grc-block" data-grc="resampler">
+                <div class="grc-block-title">Keep 1 in N / Resampler</div>
+                <div class="grc-block-param">N (decimation): decim<br>fs_eff = samp_rate / N</div>
+                <div class="grc-port-in"></div>
+                <div class="grc-port-out"></div>
+              </div>
+
+              <div class="grc-wire"></div>
+
+              <div class="grc-block" data-grc="lpf">
+                <div class="grc-block-title">Low Pass Filter</div>
+                <div class="grc-block-param">Cutoff: cutoff_freq<br>Trans: transition_width<br>Win: Hamming</div>
+                <div class="grc-port-in"></div>
+                <div class="grc-port-out"></div>
+              </div>
+
+              <div class="grc-wire"></div>
+
+              <div class="grc-sinks-col">
+                <div class="grc-block" data-grc="timesink">
+                  <div class="grc-block-title">QT GUI Time Sink</div>
+                  <div class="grc-block-param">Points: 1024<br>Sample Rate: fs_eff</div>
+                  <div class="grc-port-in"></div>
+                </div>
+                <div class="grc-block" data-grc="freqsink">
+                  <div class="grc-block-title">QT GUI Frequency Sink</div>
+                  <div class="grc-block-param">FFT Size: 2048<br>Bandwidth: fs_eff</div>
+                  <div class="grc-port-in"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grc-inspector">
+            <div>
+              <div class="grc-inspector-title" id="grcInspectorTitle">Signal Source &mdash; Generador Continuo Discretizado</div>
+              <div class="grc-inspector-desc" id="grcInspectorDesc">
+                Genera el tono de prueba $f_0$ a la tasa base <code>samp_rate = 32000</code> Hz para emular una señal continua antes de variar la tasa de muestreo efectiva.
+              </div>
+            </div>
+            <span class="pill-tag emerald" id="grcInspectorParam">Parámetro clave: samp_rate, freq</span>
+          </div>
+        </div>
+
+        <!-- Parameter summary + Copyable top_block.py -->
+        <div class="grid-2-weighted" style="min-height:190px;">
+          <div class="glass-card accent-indigo" style="justify-content:center;">
+            <h3>Configuración Crítica de Parámetros GRC</h3>
+            <ul>
+              <li><code>samp_rate = 32000</code>: Tasa maestro de simulación ($\text{Hz}$) usada por <code>Throttle</code> para no saturar la CPU.</li>
+              <li><code>decimation = N</code>: En <code>Keep 1 in N</code> (sin filtro previo) reduce la tasa efectiva a $f_{s,\text{eff}} = \text{samp\_rate}/N$, provocando <em>aliasing</em> real cuando $f_0 &gt; f_{s,\text{eff}}/2$. Con <code>Rational Resampler</code> se inserta un filtro anti-aliasing automático.</li>
+              <li><code>cutoff_freq = fs_eff / 2</code> &amp; <code>transition_width = 0.1 * cutoff_freq</code>: Configuran el FIR paso bajo que reconstruye la señal en banda base.</li>
+            </ul>
+          </div>
+
+          <div class="code-panel" data-code-group="block6">
+            <div class="code-toolbar">
+              <div class="code-tabs">
+                <button class="code-tab active" data-lang="python">GNU Radio (top_block.py)</button>
+              </div>
+              <button class="copy-btn">📋 Copiar</button>
+            </div>
+            <div class="code-content active" data-lang="python">
+<pre><code class="language-python">#!/usr/bin/env python3
+from gnuradio import analog, blocks, filter, gr, qtgui
+from gnuradio.filter import firdes
+
+class sampling_nyquist_tb(gr.top_block):
+    def __init__(self, f0=4000, samp_rate=32000, decim=4):
+        gr.top_block.__init__(self, "Nyquist-Shannon GRC Demo")
+        fs_eff = samp_rate / decim
+        cutoff_freq = fs_eff / 2.0
+        transition_width = 0.1 * cutoff_freq
+
+        self.src = analog.sig_source_f(samp_rate, analog.GR_COS_WAVE, f0, 1.0, 0)
+        self.throttle = blocks.throttle(gr.sizeof_float, samp_rate, True)
+        self.keep_1_in_n = blocks.keep_one_in_n(gr.sizeof_float, decim)
+        self.lpf = filter.fir_filter_fff(
+            1, firdes.low_pass(1.0, fs_eff, cutoff_freq, transition_width)
+        )
+        self.time_sink = qtgui.time_sink_f(1024, fs_eff, "Dominio del Tiempo", 1)
+        self.freq_sink = qtgui.freq_sink_f(2048, 0, 0, fs_eff, "Espectro FFT", 1)
+
+        self.connect(self.src, self.throttle, self.keep_1_in_n, self.lpf)
+        self.connect(self.lpf, self.time_sink)
+        self.connect(self.lpf, self.freq_sink)</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: BLOQUE 6 (1/2) — ANTI-ALIASING ==================== -->
+    <section class="slide" data-title="Bloque 6 — Anti-Aliasing y Sobremuestreo">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 6 (1/2) &bull; Ingeniería Práctica de Sistemas Reales</div>
+          <h2 class="slide-title">Filtros Anti-Aliasing, Limitaciones Físicas y Sobremuestreo</h2>
+        </div>
+        <div class="expositor-badge" data-exp="6">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 6</span>
+          <span class="expositor-name">Villalta Checalla, Gianluigi Jeremy</span>
+        </div>
+      </div>
+
+      <div class="slide-body grid-2">
+        <div class="stack-col">
+          <div class="glass-card accent-cyan">
+            <h3>1. Imposibilidad de Filtros <em>Brick-Wall</em> y Filtro Anti-Aliasing</h3>
+            <ul>
+              <li>Un filtro paso bajo ideal rectangular en frecuencia tiene respuesta al impulso $\text{sinc}(t)$ infinita y <strong>no causal</strong> ($h(t) \neq 0$ para $t &lt; 0$), por lo que no puede construirse en hardware analógico.</li>
+              <li>Los filtros analógicos reales (Butterworth, Chebyshev, Bessel) presentan una <strong>banda de transición</strong> finita entre la frecuencia de paso $f_p = B$ y la banda de rechazo $f_{\text{stop}} = f_s - B$.</li>
+              <li>El <strong>filtro analógico anti-aliasing</strong> debe colocarse <em>antes</em> del ADC para atenuar toda componente fuera de banda antes de que ocurra el muestreo.</li>
+            </ul>
+          </div>
+
+          <div class="glass-card accent-emerald">
+            <h3>2. Ventaja del Sobremuestreo (<em>Oversampling</em>)</h3>
+            <p>Elegir $f_s = M \cdot (2B)$ con factor de sobremuestreo $M \gg 1$ (ej. audio CD a $44.1\text{ kHz}$ para $B=20\text{ kHz}$, o ADC $\Sigma\Delta$ a $64\times$) aporta beneficios decisivos:</p>
+            <ul>
+              <li><strong>Relaja el orden del filtro analógico:</strong> al separar $f_s - B$ de $B$, basta un filtro RC de bajo orden y fase lineal.</li>
+              <li><strong>Ganancia de procesamiento:</strong> distribuye el ruido de cuantización del ADC sobre una banda $M$ veces mayor, ganando $\approx 3\text{ dB}$ de SNR por cada duplicación de $f_s$.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="stack-col">
+          <div class="canvas-card" style="flex:1;">
+            <div class="canvas-card-header">
+              <span>Filtro Brick-Wall vs. Real y Relajación por Sobremuestreo</span>
+              <div class="canvas-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#64748b"></span>Ideal</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>$f_s \approx 2.2B$</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Sobremuestreo</span>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvasBlock6Filter"></canvas>
+            </div>
+          </div>
+
+          <div class="telecom-card">
+            <div class="telecom-card-title">📡 Importancia en Ingeniería de Telecomunicaciones</div>
+            <p>
+              <strong>Prototipado en SDR (USRP / RTL-SDR) y DSP en tiempo real:</strong> Los transceptores definidos por software operan con DAC/ADC de alta tasa fija (ej. $2.4\text{ MSPS}$ o $61.44\text{ MSPS}$), combinando filtros analógicos anti-aliasing de FI con etapas digitales CIC/FIR de decimación e interpolación en FPGA o GNU Radio.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13: BLOQUE 6 (2/2) — CONCLUSIONES FINALES ==================== -->
+    <section class="slide" data-title="Bloque 6 — Conclusiones Finales">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Bloque 6 (2/2) &bull; Cierre Académico y Síntesis</div>
+          <h2 class="slide-title">Conclusiones Finales y Criterios de Diseño en Telecomunicaciones</h2>
+        </div>
+        <div class="expositor-badge" data-exp="6">
+          <span class="expositor-dot"></span>
+          <span class="expositor-role">Expositor 6</span>
+          <span class="expositor-name">Villalta Checalla, Gianluigi Jeremy</span>
+        </div>
+      </div>
+
+      <div class="slide-body" style="justify-content:space-between;">
+        <div class="grid-2" style="flex:0 0 auto;">
+          <div class="glass-card accent-gold">
+            <h3>1. Condición Estricta de Nyquist ($f_s &gt; 2B$)</h3>
+            <p>
+              La frecuencia de muestreo debe superar estrictamente el doble del ancho de banda máximo de la señal ($f_s &gt; 2B$). Operar en el límite exacto $f_s = 2f_0$ introduce vulnerabilidad ante desfases (muestreo en cruces por cero), mientras que respetar la tasa de Nyquist permite capturar el $100\%$ de la información espectral.
+            </p>
+          </div>
+
+          <div class="glass-card accent-cyan">
+            <h3>2. Irreversibilidad del <em>Aliasing</em> Espectral</h3>
+            <p>
+              Cuando $f_s &lt; 2B$, las réplicas periódicas $\frac{1}{T_s}\sum_k X(f-kf_s)$ invaden la banda base $[-f_s/2, +f_s/2]$, plegando frecuencias altas a tonos falsos $f_{\text{alias}} = |f_0 - kf_s|$. Una vez ocurrido en el ADC, el solapamiento es indistinguible y no puede corregirse por software.
+            </p>
+          </div>
+
+          <div class="glass-card accent-emerald">
+            <h3>3. Reconstrucción Cardinal e ISI</h3>
+            <p>
+              La fórmula de Whittaker-Shannon recupera exactamente $x(t)$ sumando pulsos $\text{sinc}$ ortogonales centrados en $nT_s$. Este principio fundamenta los filtros conformadores de pulso (Coseno Alzado / RRC) usados en modulaciones digitales para anular la Interferencia Intersimbólica (ISI).
+            </p>
+          </div>
+
+          <div class="glass-card accent-indigo">
+            <h3>4. Filtros Anti-Aliasing, Sobremuestreo y SDR</h3>
+            <p>
+              Ante la inexistencia física de filtros <em>brick-wall</em>, los sistemas reales combinan filtrado analógico anti-aliasing previo al ADC con sobremuestreo ($f_s \gg 2B$) y decimación digital FIR/CIC en plataformas SDR como GNU Radio y USRP para maximizar rango dinámico y SNR.
+            </p>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding:12px 16px;">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Escenario / Régimen</th>
+                <th>Relación $f_s$ vs. $B$</th>
+                <th>Efecto en Frecuencia</th>
+                <th>Aplicación Práctica en Telecomunicaciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Submuestreo</strong></td>
+                <td>$f_s &lt; 2B$</td>
+                <td>Solapamiento e inversión ($f_{\text{alias}}$)</td>
+                <td>Fallo por interferencia cocanal (o <em>bandpass sampling</em> controlado en RF)</td>
+              </tr>
+              <tr>
+                <td><strong>Muestreo Crítico</strong></td>
+                <td>$f_s = 2B$</td>
+                <td>Réplicas tangentes en $\pm f_s/2$</td>
+                <td>Cota teórica de capacidad y tasa mínima PCM ($R_b = n \cdot 2B$)</td>
+              </tr>
+              <tr>
+                <td><strong>Sobremuestreo</strong></td>
+                <td>$f_s \gg 2B$</td>
+                <td>Banda de guarda amplia ($f_s - 2B$)</td>
+                <td>Audio Hi-Fi, ADC $\Sigma\Delta$, telefonía G.711 ($8\text{ kHz}$) y receptores 5G/SDR</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="conclusion-banner">
+          <div class="conclusion-banner-icon">🎯</div>
+          <div style="font-size:0.9rem; color:#e2e8f0;">
+            <strong style="color:var(--gold);">Cierre de Exposición:</strong>
+            El Teorema de Muestreo de Nyquist-Shannon constituye el puente matemático y tecnológico entre el mundo físico analógico y el procesamiento digital moderno de señales, siendo indispensable en todo diseño de transceptores, redes móviles y sistemas SDR.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast-copied" id="toast">✓ ¡Código copiado al portapapeles!</div>
+
+  <script src="js/diagrams.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/slides.js"></script>
+</body>
+</html>
