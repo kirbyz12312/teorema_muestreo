@@ -423,11 +423,25 @@ plot(f_norm, H_ideal, 'k--', f_norm, H_tight, 'r-', f_norm, H_over, 'g-'); grid 
 Para llevar la demostración integral del Teorema de Muestreo a un entorno estándar de \textbf{Software Defined Radio (SDR)}, se implementó una arquitectura de \textbf{3 ramas paralelas} en \textbf{GNU Radio Companion (GRC)} sobre una grilla temporal común de $32\text{ kHz}$ (ver archivo \texttt{codigos/top\_block\_grc.py}), lo cual permite visualizar simultáneamente la señal continua, las muestras discretas, las réplicas espectrales, el \textit{aliasing} y la reconstrucción paso bajo:
 
 \begin{enumerate}[leftmargin=1.6em]
-    \item \textbf{Variables Globales y Controles en Vivo:} Se define la tasa maestra \texttt{samp\_rate = 32000} Hz junto con controles deslizantes para variar la frecuencia de entrada \texttt{f0} ($500\text{–}15000\text{ Hz}$) y el factor de decimación \texttt{decim = N} ($2\text{–}16$), fijando una tasa efectiva $f_{s,\text{eff}} = \text{samp\_rate}/N$.
-    \item \textbf{Rama 0 (Señal Original $x(t)$):} Un bloque \texttt{Signal Source} cosenoidal seguido de \texttt{Throttle} alimenta directamente la entrada 0 de los analizadores, compensado mediante un bloque \texttt{Delay} con el retardo de grupo $(M-1)/2$ del filtro FIR para alinear temporalmente las curvas.
-    \item \textbf{Rama 1 (Muestreador Ideal $x_s(t) = x(t)\cdot s(t)$):} Un bloque \texttt{Vector Source} repetitivo emite el tren de impulsos $[1, 0, \dots, 0]$ de longitud $N$ que se multiplica por $x(t)$ en un bloque \texttt{Multiply}. Esto permite observar los puntos discretos $x[n]$ en tiempo y todas las réplicas periódicas $\pm f_0 + k f_{s,\text{eff}}$ en el analizador FFT.
-    \item \textbf{Rama 2 (Reconstrucción Paso Bajo / Aliasing):} Un \texttt{Low Pass Filter} FIR (ventana Hamming, ganancia $N$ y corte en $f_c = f_{s,\text{eff}}/2$) filtra $x_s(t)$. Si $f_0 < f_{s,\text{eff}}/2$, recupera exactamente $x(t)$; si $f_0 > f_{s,\text{eff}}/2$, deja pasar la réplica que invadió $[-f_{s,\text{eff}}/2, +f_{s,\text{eff}}/2]$, revelando la onda \textit{alias} en el \texttt{QT GUI Time Sink} y su pico en el \texttt{QT GUI Frequency Sink}.
+    \item \textbf{Variables Globales y Controles en Vivo:} Se define la tasa maestra \texttt{samp\_rate = 32000} Hz junto con controles deslizantes PyQt5 para variar en tiempo real la frecuencia de entrada \texttt{f0} ($500$--$15000\text{ Hz}$) y el factor de decimación \texttt{decim = N} ($2$--$16$), fijando una tasa efectiva $f_{s,\text{eff}} = \text{samp\_rate}/N$ y mostrando en pantalla el estado (\textit{ÓPTIMO} o \textit{ALIASING}).
+    \item \textbf{Rama 0 (Señal Original $x(t)$):} Un bloque \texttt{Signal Source} cosenoidal seguido de \texttt{Throttle} alimenta la entrada 0 de los analizadores, compensado en tiempo mediante un bloque \texttt{Delay} con el retardo de grupo constante $(M-1)/2$ del filtro FIR para alinear exactamente las fases.
+    \item \textbf{Rama 1 (Muestreador Ideal $x_s(t) = x(t)\cdot s(t)$):} Un bloque \texttt{Vector Source} repetitivo emite el tren de impulsos unitario $[1, 0, \dots, 0]$ de longitud $N$ que se multiplica por $x(t)$ en un bloque \texttt{Multiply} (y se alinea también con \texttt{Delay} hacia el osciloscopio). Esto permite observar las muestras puntuales $x[n]$ en tiempo y todas las réplicas periódicas $\pm f_0 + k f_{s,\text{eff}}$ en el analizador FFT.
+    \item \textbf{Rama 2 (Reconstrucción Paso Bajo / Aliasing):} Un \texttt{Low Pass Filter} FIR (ventana Hamming, ganancia $N$ para compensar $1/T_s$ y corte en $f_c \approx f_{s,\text{eff}}/2$) filtra $x_s(t)$. Si $f_0 < f_{s,\text{eff}}/2$, recupera exactamente $x(t)$ con amplitud unitaria; si $f_0 > f_{s,\text{eff}}/2$, deja pasar la réplica que invadió $[-f_{s,\text{eff}}/2, +f_{s,\text{eff}}/2]$, revelando la onda \textit{alias} sobre las muestras en el \texttt{QT GUI Time Sink} y su pico falso en el \texttt{QT GUI Frequency Sink}.
 \end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \caption{Asignación de canales simultáneos en los visores \texttt{QT GUI} de GNU Radio.}
+    \begin{tabularx}{\linewidth}{@{}c l l X@{}}
+        \toprule
+        \textbf{Canal} & \textbf{Rama} & \textbf{Señal} & \textbf{Fenómeno Observado en Tiempo y Frecuencia} \\
+        \midrule
+        In 0 & Rama 0 & $x(t)$ original & Referencia continua a $f_0$ y su pico espectral en $\pm f_0$. \\
+        In 1 & Rama 1 & $x_s(t) = x(t)\cdot s(t)$ & Muestras discretas $x[n]$ en tiempo y réplicas $\pm f_0 + k f_{s,\text{eff}}$ en FFT. \\
+        In 2 & Rama 2 & $x_r(t)$ (salida LPF) & Reconstrucción fiel si $f_0 < f_{s,\text{eff}}/2$, o señal \textit{alias} si $f_0 > f_{s,\text{eff}}/2$. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 \begin{lstlisting}[style=pythonStyle, caption={Código completo de 3 ramas para GNU Radio (\texttt{codigos/top\_block\_grc.py}).}]
 from gnuradio import analog, blocks, filter, gr, qtgui

@@ -222,8 +222,13 @@
       param: 'Parámetro clave: samp_rate=32k, f0'
     },
     throttle: {
-      title: 'Throttle — Regulador de Flujo + Rama Directa x(t)',
-      desc: 'Controla el ritmo de CPU en samp_rate = 32 kHz. Su salida alimenta la Rama 0 (Original con Delay de alineación) y al multiplicador muestreador.',
+      title: 'Throttle — Regulador de Flujo en CPU',
+      desc: 'Controla el ritmo de procesamiento en samp_rate = 32 kHz sin saturar la CPU cuando no hay hardware USRP/RTL-SDR conectado.',
+      param: 'Parámetro clave: samp_rate = 32000'
+    },
+    delay: {
+      title: 'Delay — Compensación del Retardo de Grupo FIR',
+      desc: 'Retrasa x(t) en dly = (M-1)/2 muestras para que la señal continua original coincida exactamente con la fase de la señal reconstruida por el LPF.',
       param: 'Rama 0 -> In 0 de los Sinks'
     },
     vecsrc: {

@@ -940,60 +940,98 @@ plt.xlim(0, 0.6); plt.grid(True); plt.legend(); plt.show()</code></pre>
           </div>
 
           <div class="grc-flow-scroll">
-            <div class="grc-flow">
-              <div class="grc-block selected" data-grc="source">
+            <div class="grc-stage">
+              <svg class="grc-wires-svg" viewBox="0 0 990 224" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <marker id="arrSlate" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                    <path d="M0,0 L6,3 L0,6 Z" fill="#cbd5e1"/>
+                  </marker>
+                  <marker id="arrCyan" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                    <path d="M0,0 L6,3 L0,6 Z" fill="#22d3ee"/>
+                  </marker>
+                  <marker id="arrEmerald" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                    <path d="M0,0 L6,3 L0,6 Z" fill="#10b981"/>
+                  </marker>
+                  <marker id="arrAmber" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                    <path d="M0,0 L6,3 L0,6 Z" fill="#f59e0b"/>
+                  </marker>
+                </defs>
+                <!-- Signal Source -> Throttle -->
+                <path d="M 148 106 L 170 106" stroke="#cbd5e1" stroke-width="2" fill="none" marker-end="url(#arrSlate)"/>
+                <!-- Throttle -> Delay (Rama 0) -->
+                <path d="M 304 106 C 330 106, 326 40, 348 40" stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#arrCyan)"/>
+                <!-- Throttle -> Multiply In 0 (Rama 1) -->
+                <path d="M 304 106 L 348 110" stroke="#10b981" stroke-width="2" fill="none" marker-end="url(#arrEmerald)"/>
+                <!-- Vector Source -> Multiply In 1 -->
+                <path d="M 314 183 C 336 183, 334 136, 348 136" stroke="#f59e0b" stroke-width="2" fill="none" marker-end="url(#arrAmber)"/>
+                <!-- Delay -> Time Sink In 0 & Freq Sink In 0 (Rama 0 Cyan) -->
+                <path d="M 508 40 C 610 40, 660 36, 766 36" stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#arrCyan)"/>
+                <path d="M 508 40 C 570 40, 560 144, 766 144" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arrCyan)"/>
+                <!-- Multiply -> Time Sink In 1 & Freq Sink In 1 (Rama 1 Emerald) -->
+                <path d="M 508 121 C 610 121, 650 59, 766 59" stroke="#10b981" stroke-width="2" fill="none" marker-end="url(#arrEmerald)"/>
+                <path d="M 508 121 C 625 121, 665 167, 766 167" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4 3" fill="none" marker-end="url(#arrEmerald)"/>
+                <!-- Multiply -> Low Pass Filter (Rama 2 Amber) -->
+                <path d="M 508 121 C 534 121, 530 177, 550 177" stroke="#f59e0b" stroke-width="2" fill="none" marker-end="url(#arrAmber)"/>
+                <!-- Low Pass Filter -> Time Sink In 2 & Freq Sink In 2 (Rama 2 Amber) -->
+                <path d="M 720 177 C 748 177, 742 82, 766 82" stroke="#f59e0b" stroke-width="2" fill="none" marker-end="url(#arrAmber)"/>
+                <path d="M 720 177 C 746 177, 746 190, 766 190" stroke="#f59e0b" stroke-width="2" fill="none" marker-end="url(#arrAmber)"/>
+              </svg>
+
+              <div class="grc-block selected" data-grc="source" style="left:8px; top:72px; width:140px; height:68px;">
                 <div class="grc-block-title">Signal Source</div>
-                <div class="grc-block-param">Rate: samp_rate<br>Cosine f0 (500–15k)</div>
-                <div class="grc-port-out"></div>
+                <div class="grc-block-param">Rate: samp_rate<br>Cos f0 (500–15k)</div>
+                <div class="grc-port out mid"></div>
               </div>
 
-              <div class="grc-wire"></div>
-
-              <div class="grc-block" data-grc="throttle">
-                <div class="grc-block-title">Throttle + Delay</div>
-                <div class="grc-block-param">Rate: samp_rate<br><span class="grc-branch-tag">Rama 0: x(t)</span></div>
-                <div class="grc-port-in"></div>
-                <div class="grc-port-out"></div>
+              <div class="grc-block" data-grc="throttle" style="left:178px; top:72px; width:126px; height:68px;">
+                <div class="grc-block-title">Throttle</div>
+                <div class="grc-block-param">Type: Float<br>Rate: samp_rate</div>
+                <div class="grc-port in mid"></div>
+                <div class="grc-port out mid"></div>
               </div>
 
-              <div class="grc-wire"></div>
-
-              <div class="grc-sinks-col">
-                <div class="grc-block" data-grc="vecsrc">
-                  <div class="grc-block-title">Vector Source (Tren &delta;)</div>
-                  <div class="grc-block-param">[1, 0, ..., 0] (len=N)<br>fs_eff = samp_rate / N</div>
-                  <div class="grc-port-out"></div>
-                </div>
-                <div class="grc-block" data-grc="multiply">
-                  <div class="grc-block-title">Multiply (x&middot;s)</div>
-                  <div class="grc-block-param">xs(t) = x(t)&middot;s(t)<br><span class="grc-branch-tag emerald">Rama 1: Muestras</span></div>
-                  <div class="grc-port-in"></div>
-                  <div class="grc-port-out"></div>
-                </div>
+              <div class="grc-block" data-grc="vecsrc" style="left:164px; top:152px; width:150px; height:62px;">
+                <div class="grc-block-title">Vector Source (s(t))</div>
+                <div class="grc-block-param">[1, 0, ..., 0] (len=N)<br>fs_eff = 32k / N</div>
+                <div class="grc-port out mid"></div>
               </div>
 
-              <div class="grc-wire"></div>
+              <div class="grc-block" data-grc="delay" style="left:356px; top:8px; width:152px; height:64px;">
+                <div class="grc-block-title">Delay (Grupo FIR)</div>
+                <div class="grc-block-param">dly = (M-1)/2<br><span class="grc-branch-tag">Rama 0: x(t)</span></div>
+                <div class="grc-port in mid"></div>
+                <div class="grc-port out mid"></div>
+              </div>
 
-              <div class="grc-block" data-grc="lpf">
+              <div class="grc-block" data-grc="multiply" style="left:356px; top:86px; width:152px; height:70px;">
+                <div class="grc-block-title">Multiply (x &middot; s)</div>
+                <div class="grc-block-param">xs(t) = x(t)&middot;s(t)<br><span class="grc-branch-tag emerald">Rama 1: Muestras</span></div>
+                <div class="grc-port in in-top"></div>
+                <div class="grc-port in in-bot"></div>
+                <div class="grc-port out mid"></div>
+              </div>
+
+              <div class="grc-block" data-grc="lpf" style="left:558px; top:140px; width:162px; height:74px;">
                 <div class="grc-block-title">Low Pass Filter</div>
-                <div class="grc-block-param">fc = fs_eff / 2<br>Gain = N (Hamming)<br><span class="grc-branch-tag amber">Rama 2: xr / Alias</span></div>
-                <div class="grc-port-in"></div>
-                <div class="grc-port-out"></div>
+                <div class="grc-block-param">fc = fs_eff/2 | Gain=N<br><span class="grc-branch-tag amber">Rama 2: xr / Alias</span></div>
+                <div class="grc-port in mid"></div>
+                <div class="grc-port out mid"></div>
               </div>
 
-              <div class="grc-wire"></div>
+              <div class="grc-block" data-grc="timesink" style="left:774px; top:10px; width:204px; height:92px;">
+                <div class="grc-block-title">QT GUI Time Sink (3 in)</div>
+                <div class="grc-block-param">In 0: Original x(t)<br>In 1: Muestras xs(t)<br>In 2: Reconstruida / Alias</div>
+                <div class="grc-port in p0"></div>
+                <div class="grc-port in p1"></div>
+                <div class="grc-port in p2"></div>
+              </div>
 
-              <div class="grc-sinks-col">
-                <div class="grc-block" data-grc="timesink">
-                  <div class="grc-block-title">QT GUI Time Sink (3 in)</div>
-                  <div class="grc-block-param">In 0: x(t) | In 1: xs(t)<br>In 2: Reconstruida / Alias</div>
-                  <div class="grc-port-in"></div>
-                </div>
-                <div class="grc-block" data-grc="freqsink">
-                  <div class="grc-block-title">QT GUI Freq Sink (3 in)</div>
-                  <div class="grc-block-param">FFT 2048 @ 32 kHz<br>Réplicas &plusmn;k&middot;fs_eff y Alias</div>
-                  <div class="grc-port-in"></div>
-                </div>
+              <div class="grc-block" data-grc="freqsink" style="left:774px; top:118px; width:204px; height:92px;">
+                <div class="grc-block-title">QT GUI Freq Sink (3 in)</div>
+                <div class="grc-block-param">In 0: Espectro X(f)<br>In 1: Réplicas &plusmn;k&middot;fs_eff<br>In 2: Salida LPF / Alias</div>
+                <div class="grc-port in p0"></div>
+                <div class="grc-port in p1"></div>
+                <div class="grc-port in p2"></div>
               </div>
             </div>
           </div>
