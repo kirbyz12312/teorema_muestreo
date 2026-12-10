@@ -214,37 +214,42 @@
     });
   });
 
-  // Interactive GNU Radio Companion (GRC) Inspector (Slide 12)
+  // Interactive GNU Radio Companion (GRC) Inspector (Slide 11)
   const grcData = {
     source: {
-      title: 'Signal Source — Generador Continuo Discretizado',
-      desc: 'Genera el tono cosenoidal de prueba f0 a la tasa base samp_rate = 32000 Hz para emular una señal analógica continua antes del submuestreo.',
-      param: 'Parámetro clave: samp_rate, freq'
+      title: 'Signal Source — Señal Continua de Referencia x(t)',
+      desc: 'Genera el tono cosenoidal de prueba f0 (ajustable con slider de 500 Hz a 15 kHz) a la tasa maestra samp_rate = 32000 Hz para emular el dominio continuo.',
+      param: 'Parámetro clave: samp_rate=32k, f0'
     },
     throttle: {
-      title: 'Throttle — Regulador de Flujo en Simulación',
-      desc: 'Limita la velocidad de procesamiento de muestras en CPU al ritmo de samp_rate cuando no hay hardware USRP/RTL-SDR conectado.',
-      param: 'Parámetro clave: samp_rate'
+      title: 'Throttle — Regulador de Flujo + Rama Directa x(t)',
+      desc: 'Controla el ritmo de CPU en samp_rate = 32 kHz. Su salida alimenta la Rama 0 (Original con Delay de alineación) y al multiplicador muestreador.',
+      param: 'Rama 0 -> In 0 de los Sinks'
     },
-    resampler: {
-      title: 'Keep 1 in N / Rational Resampler — Variación de fs Efectiva',
-      desc: 'Keep 1 in N descarta muestras sin filtrar (decimation = N), produciendo aliasing real si f0 > fs_eff/2. Rational Resampler aplica filtrado FIR previo.',
-      param: 'Parámetro clave: decimation (N)'
+    vecsrc: {
+      title: 'Vector Source — Tren de Impulsos de Dirac s(t)',
+      desc: 'Emite periódicamente el vector [1, 0, ..., 0] de longitud decim (N), generando impulsos espaciados cada Ts = N / samp_rate (tasa efectiva fs_eff = samp_rate / N).',
+      param: 'Vector: [1.0] + [0.0]*(N-1)'
+    },
+    multiply: {
+      title: 'Multiply — Muestreador Ideal xs(t) = x(t)·s(t)',
+      desc: 'Multiplica x(t) por el tren de impulsos s(t). Su salida (Rama 1) muestra las muestras discretas en tiempo y todas las réplicas espectrales ±f0 + k·fs en frecuencia.',
+      param: 'Rama 1 -> In 1 de los Sinks'
     },
     lpf: {
-      title: 'Low Pass Filter — Filtro de Reconstrucción / Anti-Aliasing',
-      desc: 'Filtro FIR con ventana Hamming que aísla la banda base [-fs_eff/2, +fs_eff/2] eliminando armónicos y réplicas de alta frecuencia.',
-      param: 'Parámetro clave: cutoff_freq, transition_width'
+      title: 'Low Pass Filter — Reconstrucción Ideal (fc = fs_eff / 2)',
+      desc: 'Filtro FIR con ventana Hamming, corte en fs_eff/2 y ganancia = decim. Recupera x(t) si f0 < fs_eff/2, o deja pasar la réplica alias f_alias si f0 > fs_eff/2.',
+      param: 'Rama 2 -> In 2 de los Sinks'
     },
     timesink: {
-      title: 'QT GUI Time Sink — Osciloscopio en Tiempo Real',
-      desc: 'Visualiza la forma de onda reconstruida en el dominio del tiempo (1024 puntos) con escala ajustada a la tasa efectiva fs_eff.',
-      param: 'Parámetro clave: size=1024, samp_rate'
+      title: 'QT GUI Time Sink (3 Entradas) — Tiempo Sincronizado',
+      desc: 'Superpone simultáneamente x(t) original, las muestras puntuales xs(t) y la onda reconstruida/aliased xr(t) compensando el retardo de grupo del filtro FIR.',
+      param: '3 Canales @ samp_rate = 32 kHz'
     },
     freqsink: {
-      title: 'QT GUI Frequency Sink — Analizador de Espectro FFT',
-      desc: 'Calcula la FFT de 2048 puntos en tiempo real mostrando los picos espectrales y el plegamiento (aliasing) al variar N o f0.',
-      param: 'Parámetro clave: fftsize=2048, bw=fs_eff'
+      title: 'QT GUI Frequency Sink (3 Entradas) — Espectro y Aliasing',
+      desc: 'Visualiza el tono ±f0 original, las réplicas periódicas cada fs_eff en [-16 kHz, +16 kHz] y la salida filtrada mostrando el pico alias cuando f0 > fs_eff/2.',
+      param: 'FFT=2048 @ [-16 kHz, +16 kHz]'
     }
   };
 

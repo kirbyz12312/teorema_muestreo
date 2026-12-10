@@ -226,9 +226,9 @@
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '600 11px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('-B', midX - bwPx, botY + 15);
+    ctx.fillText('-fmax', midX - bwPx, botY + 15);
     ctx.fillText('0', midX, botY + 15);
-    ctx.fillText('+B', midX + bwPx, botY + 15);
+    ctx.fillText('+fmax', midX + bwPx, botY + 15);
     ctx.textAlign = 'left';
     ctx.fillText('|X(f)|', midX + 8, botY - specH - 4);
     ctx.fillText('f', padX + plotW - 12, botY - 6);
@@ -265,9 +265,9 @@
         drawTooltipBox(
           ctx, w, h, clampedX, py,
           [
-            { text: `f = ${fNorm.toFixed(2)}·B` },
+            { text: `f = ${fNorm.toFixed(2)}·fmax` },
             { color: '#818cf8', text: `|X(f)| = ${mag.toFixed(3)}` },
-            { color: mag > 0 ? '#10b981' : '#94a3b8', text: mag > 0 ? 'Dentro de banda [-B, +B]' : 'Fuera de banda (0)' }
+            { color: mag > 0 ? '#10b981' : '#94a3b8', text: mag > 0 ? 'Dentro de [-fmax, +fmax]' : 'Espectro nulo (0)' }
           ],
           st.alpha
         );
@@ -383,6 +383,161 @@
           { color: '#38bdf8', text: `x(t) = ${val.toFixed(3)}` },
           { color: '#f59e0b', text: `Impulso δ(t - ${nearN}Ts)` },
           { color: '#10b981', text: `Peso x[${nearN}] = ${nearVal.toFixed(3)}` }
+        ],
+        st.alpha
+      );
+    }
+  }
+
+  /* ========================================================================
+     2b. Block 2 Theorem Justification: fs > 2*fmax vs fs < 2*fmax
+     ======================================================================== */
+  function drawBlock2Theorem(st, timeSec) {
+    const setup = setupCanvas(document.getElementById('canvasBlock2Theorem'));
+    if (!setup) return;
+    const { ctx, w, h } = setup;
+    ctx.clearRect(0, 0, w, h);
+
+    const padX = 22;
+    const plotW = w - padX * 2;
+    const midX = padX + plotW / 2;
+    const fmaxPx = plotW * 0.13;
+    const specH = h * 0.22;
+
+    const triVal = (x, cx) => {
+      const d = Math.abs(x - cx) / fmaxPx;
+      return d <= 1 ? 1 - d : 0;
+    };
+
+    const drawPanel = (baseY, fsFactor, title, isValid) => {
+      const fsPx = fmaxPx * fsFactor;
+      const nyqPx = fsPx * 0.5;
+
+      // Nyquist interval [-fs/2, +fs/2]
+      ctx.fillStyle = isValid ? 'rgba(16, 185, 129, 0.09)' : 'rgba(244, 63, 94, 0.1)';
+      ctx.fillRect(midX - nyqPx, baseY - specH - 12, nyqPx * 2, specH + 12);
+
+      // Guard margin when valid: [+fmax, fs - fmax]
+      if (isValid) {
+        const gL = midX + fmaxPx;
+        const gR = midX + fsPx - fmaxPx;
+        if (gR > gL) {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+          ctx.fillRect(gL, baseY - specH * 0.55, gR - gL, specH * 0.55);
+          ctx.fillStyle = '#6ee7b7';
+          ctx.font = '600 9.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Margen > 0', (gL + gR) / 2, baseY - specH * 0.62);
+        }
+      }
+
+      // Axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, baseY);
+      ctx.lineTo(padX + plotW, baseY);
+      ctx.moveTo(midX, baseY + 6);
+      ctx.lineTo(midX, baseY - specH - 18);
+      ctx.stroke();
+
+      // Dashed Nyquist boundary lines +-fs/2
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(midX - nyqPx, baseY - specH - 12);
+      ctx.lineTo(midX - nyqPx, baseY);
+      ctx.moveTo(midX + nyqPx, baseY - specH - 12);
+      ctx.lineTo(midX + nyqPx, baseY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Replicas at -fs and +fs
+      [-1, 1].forEach((k) => {
+        const cx = midX + k * fsPx;
+        ctx.fillStyle = isValid ? 'rgba(129, 140, 248, 0.25)' : 'rgba(244, 63, 94, 0.24)';
+        ctx.strokeStyle = isValid ? '#818cf8' : '#f43f5e';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx - fmaxPx, baseY);
+        ctx.lineTo(cx, baseY - specH);
+        ctx.lineTo(cx + fmaxPx, baseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(k > 0 ? '+fs' : '-fs', cx, baseY + 14);
+      });
+
+      // Original spectrum [-fmax, +fmax]
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.32)';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(midX - fmaxPx, baseY);
+      ctx.lineTo(midX, baseY - specH);
+      ctx.lineTo(midX + fmaxPx, baseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(title, padX + 4, baseY - specH - 22);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#22d3ee';
+      ctx.font = '600 9.5px "JetBrains Mono", monospace';
+      ctx.fillText('-fmax', midX - fmaxPx, baseY + 14);
+      ctx.fillText('+fmax', midX + fmaxPx, baseY + 14);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('+fs/2', midX + nyqPx, baseY - specH - 14);
+      ctx.fillText('-fs/2', midX - nyqPx, baseY - specH - 14);
+      if (isValid) {
+        ctx.fillStyle = '#c7d2fe';
+        ctx.fillText('fs-fmax', midX + fsPx - fmaxPx, baseY + 25);
+      }
+      ctx.textAlign = 'left';
+    };
+
+    const yTop = h * 0.38;
+    const yBot = h * 0.86;
+    drawPanel(yTop, 2.7, '1) Condición cumplida: fs > 2·fmax  (fs - fmax > fmax)', true);
+    drawPanel(yBot, 1.5, '2) Condición violada: fs < 2·fmax  (fs - fmax < fmax -> Solapamiento)', false);
+
+    if (st.alpha > 0.02) {
+      const cx = Math.max(padX, Math.min(padX + plotW, st.smoothX));
+      const fRatio = (cx - midX) / fmaxPx;
+
+      const evalRow = (fsFactor) => {
+        const fsPx = fmaxPx * fsFactor;
+        const base = triVal(cx, midX);
+        const rep = Math.max(triVal(cx, midX - fsPx), triVal(cx, midX + fsPx));
+        return { base, rep, total: Math.min(1.4, base + rep) };
+      };
+
+      const topVals = evalRow(2.7);
+      const botVals = evalRow(1.5);
+      const overlap = botVals.base > 0 && botVals.rep > 0;
+
+      drawCrosshairLine(ctx, cx, yTop - specH - 14, yBot + 4, st.alpha);
+      drawPulseDot(ctx, cx, yTop - topVals.total * specH, '#22d3ee', st.alpha, timeSec);
+      drawPulseDot(ctx, cx, yBot - botVals.total * specH, overlap ? '#f43f5e' : '#818cf8', st.alpha, timeSec);
+
+      drawTooltipBox(
+        ctx, w, h, cx, st.smoothY,
+        [
+          { text: `f = ${fRatio.toFixed(2)}·fmax` },
+          { color: '#22d3ee', text: `fs > 2fmax: |Xs| = ${topVals.total.toFixed(2)}` },
+          { color: overlap ? '#f43f5e' : '#818cf8', text: `fs < 2fmax: |Xs| = ${botVals.total.toFixed(2)}` },
+          ...(overlap ? [{ color: '#f43f5e', text: '⚠ Cruce por debajo de fmax' }] : [])
         ],
         st.alpha
       );
@@ -561,8 +716,8 @@
     const fsClean = plotW * 0.28;
     const fsAlias = plotW * 0.16;
 
-    drawSpecRow(y1, fsClean, '1) Sin Aliasing: fs > 2B (Réplicas separadas)', false);
-    drawSpecRow(y2, fsAlias, '2) Con Aliasing: fs < 2B (Solapamiento espectral)', true);
+    drawSpecRow(y1, fsClean, '1) Sin Aliasing: fs > 2·fmax (Réplicas separadas)', false);
+    drawSpecRow(y2, fsAlias, '2) Con Aliasing: fs < 2·fmax (Solapamiento espectral)', true);
 
     if (st.alpha > 0.02) {
       const cx = Math.max(padX, Math.min(padX + plotW, st.smoothX));
@@ -588,7 +743,7 @@
       drawTooltipBox(
         ctx, w, h, cx, st.smoothY,
         [
-          { text: `f = ${fRatio.toFixed(2)}·B` },
+          { text: `f = ${fRatio.toFixed(2)}·fmax` },
           { color: '#22d3ee', text: `Sin aliasing: |Xs| = ${cleanVal.toFixed(2)}` },
           { color: overlap ? '#f43f5e' : '#818cf8', text: `Con aliasing: |Xs| = ${sumAlias.toFixed(2)}` },
           ...(overlap ? [{ color: '#f43f5e', text: '⚠ Zona de Solapamiento' }] : [])
@@ -851,6 +1006,7 @@
   const DRAWERS = {
     canvasBlock1Signals: drawBlock1Signals,
     canvasBlock1Dirac: drawBlock1Dirac,
+    canvasBlock2Theorem: drawBlock2Theorem,
     canvasBlock2Nyquist: drawBlock2Nyquist,
     canvasBlock3Spectrum: drawBlock3Spectrum,
     canvasBlock4Sinc: drawBlock4Sinc,

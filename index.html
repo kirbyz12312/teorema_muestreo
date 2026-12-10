@@ -244,7 +244,7 @@
           </div>
 
           <div class="glass-card accent-indigo">
-            <h3>2. Transformada de Fourier y Señales de Banda Limitada</h3>
+            <h3>2. Transformada de Fourier y Frecuencia Máxima ($f_{\max}$)</h3>
             <p>
               La representación espectral $X(f)$ descompone la señal en sus componentes frecuenciales mediante la Transformada de Fourier continua:
             </p>
@@ -252,10 +252,10 @@
               $$X(f) = \int_{-\infty}^{\infty} x(t)\, e^{-j 2\pi f t}\,dt$$
             </div>
             <p>
-              Decimos que $x(t)$ es de <strong>banda limitada</strong> con ancho de banda $B$ (o frecuencia máxima $f_{\max} = B$) si su espectro cumple:
+              Decimos que $x(t)$ posee un <strong>espectro acotado</strong> hasta una <strong>frecuencia máxima $f_{\max}$</strong> si su contenido frecuencial se anula por encima de dicho límite:
             </p>
             <div class="math-box math-center">
-              $$X(f) = 0 \quad \text{para todo } |f| > B$$
+              $$X(f) = 0 \quad \text{para todo } |f| > f_{\max}$$
             </div>
           </div>
         </div>
@@ -309,9 +309,9 @@
           <div class="telecom-card">
             <div class="telecom-card-title">📡 Importancia en Ingeniería de Telecomunicaciones</div>
             <ul>
-              <li><strong>Conversión A/D en receptores digitales:</strong> Todo enlace moderno (4G/5G, Wi-Fi, satélites) convierte la señal de FI o banda base a muestras discretas para su demodulación por DSP.</li>
-              <li><strong>Digitalización de voz (Estándar ITU-T G.711):</strong> La voz telefónica se limita a $300\text{–}3400\text{ Hz}$ ($B \approx 3.4\text{ kHz}$) y se muestrea universalmente a $f_s = 8\text{ kHz}$ ($T_s = 125\,\mu\text{s}$).</li>
-              <li><strong>Gestión eficiente del espectro radioeléctrico:</strong> Conocer el ancho de banda $B$ permite asignar canales sin desperdiciar tasa de muestreo ni potencia de procesamiento.</li>
+              <li><strong>Conversión A/D en receptores digitales:</strong> Todo enlace moderno (4G/5G, Wi-Fi, satélites) convierte la señal analógica a muestras discretas para su demodulación por DSP.</li>
+              <li><strong>Digitalización de voz (Estándar ITU-T G.711):</strong> La voz telefónica tiene componentes hasta $f_{\max} \approx 3.4\text{ kHz}$ y se muestrea universalmente a $f_s = 8\text{ kHz}$ ($T_s = 125\,\mu\text{s}$).</li>
+              <li><strong>Gestión eficiente del espectro radioeléctrico:</strong> Conocer la frecuencia máxima $f_{\max}$ de la señal permite dimensionar el muestreador sin desperdiciar recursos de procesamiento.</li>
             </ul>
           </div>
         </div>
@@ -346,49 +346,68 @@
         </div>
       </div>
 
-      <div class="slide-body">
-        <div class="glass-card accent-indigo">
-          <h3>Enunciado Formal (Whittaker – Nyquist – Kotelnikov – Shannon)</h3>
-          <p>
-            <em>&ldquo;Una señal continua en el tiempo $x(t)$ de banda limitada tal que $X(f) = 0$ para $|f| > B$ queda completamente determinada por sus muestras uniformes $x(nT_s)$ tomadas a intervalos $T_s = 1/f_s$, y puede reconstruirse de forma exacta siempre que la frecuencia de muestreo cumpla:&rdquo;</em>
-          </p>
-          <div class="math-box math-center">
-            $$f_s > 2B \qquad \text{(o de forma práctica para tonos finitos: } f_s \ge 2f_{\max}\text{)}$$
+      <div class="slide-body grid-2-weighted">
+        <div class="stack-col">
+          <div class="glass-card accent-indigo">
+            <h3>Enunciado Formal (Whittaker – Nyquist – Kotelnikov – Shannon)</h3>
+            <p>
+              <em>&ldquo;Una señal continua en el tiempo $x(t)$ cuyo espectro cumple $X(f) = 0$ para $|f| &gt; f_{\max}$ (es decir, cuya componente de mayor frecuencia es $f_{\max}$) queda completamente determinada por sus muestras uniformes $x(nT_s)$ tomadas a intervalos $T_s = 1/f_s$, y puede reconstruirse de forma exacta siempre que la frecuencia de muestreo cumpla:&rdquo;</em>
+            </p>
+            <div class="math-box math-center">
+              $$f_s &gt; 2f_{\max}$$
+            </div>
+          </div>
+
+          <div class="grid-2" style="flex:0 0 auto;">
+            <div class="glass-card accent-cyan" style="padding:12px 14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <h3 style="font-size:0.95rem;">Tasa de Nyquist</h3>
+                <span class="pill-tag">De la Señal</span>
+              </div>
+              <div class="math-box math-center" style="padding:8px 10px;">
+                $$f_{\text{Nyquist}} = 2f_{\max}$$
+              </div>
+              <p style="font-size:0.84rem;">
+                <strong>Frecuencia mínima de muestreo</strong> requerida teóricamente para evitar pérdida de información. Depende exclusivamente de la <strong>frecuencia máxima $f_{\max}$</strong> de $x(t)$.
+              </p>
+            </div>
+
+            <div class="glass-card accent-violet" style="padding:12px 14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <h3 style="font-size:0.95rem;">Frecuencia de Nyquist</h3>
+                <span class="pill-tag indigo">Del Sistema ADC</span>
+              </div>
+              <div class="math-box math-center" style="padding:8px 10px;">
+                $$f_{N} = \frac{f_s}{2}$$
+              </div>
+              <p style="font-size:0.84rem;">
+                <strong>Máxima frecuencia representable</strong> sin distorsión por un sistema que muestrea a $f_s$. Fija la frontera $[-f_s/2, +f_s/2]$ antes del plegamiento (<em>folding</em>).
+              </p>
+            </div>
+          </div>
+
+          <div class="telecom-card">
+            <div class="telecom-card-title">📡 Importancia en Ingeniería de Telecomunicaciones</div>
+            <p>
+              <strong>Dimensionamiento de ADC/DAC y tasa de bits PCM:</strong> En un transceptor RF o enlace telefónico PCM, $f_s$ fija el reloj del conversor y determina la tasa binaria: $R_b = n_{\text{bits}} \cdot f_s$. En telefonía G.711 ($f_{\max} \approx 3.4\text{ kHz}$, $f_s = 8\text{ kHz} &gt; 2f_{\max}$, $n = 8\text{ bits}$) resulta $R_b = 64\text{ kbps}$, y para señales con $f_{\max} = 100\text{ MHz}$ se exigen ADC de cientos de $\text{MSPS}$.
+            </p>
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="glass-card accent-cyan">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>Tasa de Nyquist</h3>
-              <span class="pill-tag">Propiedad de la Señal</span>
+        <div class="canvas-card">
+          <div class="canvas-card-header">
+            <span>Justificación Geométrica: ¿Por qué $f_s &gt; 2f_{\max}$?</span>
+            <div class="canvas-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#22d3ee"></span>Espectro $[-f_{\max}, +f_{\max}]$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#818cf8"></span>Réplicas en $\pm f_s$</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#fde047"></span>Frec. Nyquist $\pm f_s/2$</span>
             </div>
-            <div class="math-box math-center">
-              $$f_{\text{Nyquist}} = 2B = 2f_{\max}$$
-            </div>
-            <p>
-              Es la <strong>frecuencia mínima de muestreo</strong> requerida teóricamente para evitar pérdida de información. Depende exclusivamente del ancho de banda $B$ de la señal analógica.
-            </p>
           </div>
-
-          <div class="glass-card accent-violet">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>Frecuencia de Nyquist</h3>
-              <span class="pill-tag indigo">Propiedad del Sistema ADC</span>
-            </div>
-            <div class="math-box math-center">
-              $$f_{N} = \frac{f_s}{2}$$
-            </div>
-            <p>
-              Es la <strong>máxima frecuencia no distorsionada</strong> que puede representar un sistema que opera a $f_s$. También define la frontera de la primera zona de Nyquist $[-f_s/2, +f_s/2]$ (frecuencia de plegamiento o <em>folding</em>).
-            </p>
+          <div class="canvas-wrap">
+            <canvas id="canvasBlock2Theorem"></canvas>
           </div>
-        </div>
-
-        <div class="telecom-card">
-          <div class="telecom-card-title">📡 Importancia en Ingeniería de Telecomunicaciones</div>
-          <p>
-            <strong>Dimensionamiento de ADC/DAC y tasa de bits PCM:</strong> En un transceptor RF o enlace telefónico PCM, $f_s$ fija el reloj del conversor y determina directamente la tasa binaria del canal: $R_b = n_{\text{bits}} \cdot f_s$. Por ejemplo, en telefonía G.711 ($f_s = 8\text{ kHz}$, $n = 8\text{ bits/muestra}$) se obtiene $R_b = 64\text{ kbps}$, mientras que en estaciones base 5G NR (ancho de banda de $100\text{ MHz}$) se requieren ADC de cientos de $\text{MSPS}$.
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+            La primera réplica centrada en $+f_s$ inicia en $f_s - f_{\max}$. Para que no invada al espectro original que termina en $+f_{\max}$, debe cumplirse $f_s - f_{\max} &gt; f_{\max} \Longleftrightarrow f_s &gt; 2f_{\max}$.
           </p>
         </div>
       </div>
@@ -421,7 +440,7 @@
             <canvas id="canvasBlock2Nyquist"></canvas>
           </div>
           <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
-            Nota: Si $f_s = 2f_0$ exactamente y se muestrea un seno en sus cruces por cero ($\sin(n\pi)=0$), toda la secuencia discreta se anula. Por ello se exige estrictamente $f_s > 2B$.
+            Nota: Si $f_s = 2f_0$ exactamente y se muestrea un seno en sus cruces por cero ($\sin(n\pi)=0$), toda la secuencia discreta se anula. Por ello se exige estrictamente $f_s &gt; 2f_{\max}$.
           </p>
         </div>
 
@@ -513,7 +532,7 @@ plt.grid(True); plt.legend(); plt.show()</code></pre>
 
           <div class="glass-card accent-cyan">
             <h3>2. Solapamiento y Frecuencia Falsa (<em>Aliasing</em>)</h3>
-            <p>Cuando $f_s < 2B$, las réplicas adyacentes se superponen dentro de la banda base $[-f_s/2, +f_s/2]$:</p>
+            <p>Cuando $f_s &lt; 2f_{\max}$, las réplicas adyacentes se superponen dentro del intervalo $[-f_s/2, +f_s/2]$:</p>
             <div class="math-box math-center">
               $$f_{\text{alias}} = \min_{k \in \mathbb{Z}} |f_0 - k f_s| \quad \text{tal que } f_{\text{alias}} \le \frac{f_s}{2}$$
             </div>
@@ -562,9 +581,9 @@ plt.grid(True); plt.legend(); plt.show()</code></pre>
       <div class="slide-body grid-2">
         <div class="canvas-card">
           <div class="canvas-card-header">
-            <span>Réplicas Espectrales: Sin Aliasing ($f_s > 2B$) vs. Con Aliasing ($f_s < 2B$)</span>
+            <span>Réplicas Espectrales: Sin Aliasing ($f_s &gt; 2f_{\max}$) vs. Con Aliasing ($f_s &lt; 2f_{\max}$)</span>
             <div class="canvas-legend">
-              <span class="legend-item"><span class="legend-dot" style="background:#22d3ee"></span>Banda Base</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#22d3ee"></span>Espectro Original</span>
               <span class="legend-item"><span class="legend-dot" style="background:#818cf8"></span>Réplicas $k\neq 0$</span>
               <span class="legend-item"><span class="legend-dot" style="background:#f43f5e"></span>Solapamiento</span>
             </div>
@@ -646,7 +665,7 @@ plt.xlim(0, fs/2); plt.grid(True); plt.legend(); plt.show()</code></pre>
           <div class="glass-card accent-emerald">
             <h3>1. Filtrado Paso Bajo Ideal en Frecuencia</h3>
             <p>
-              Si se cumple $f_s > 2B$, las réplicas espectrales no se solapan. Para recuperar $X(f)$ desde $X_s(f) = \frac{1}{T_s}\sum_k X(f-kf_s)$, aplicamos un filtro paso bajo ideal con ganancia $T_s$ y frecuencia de corte $f_c = f_s/2$:
+              Si se cumple $f_s &gt; 2f_{\max}$, las réplicas espectrales no se solapan. Para recuperar $X(f)$ desde $X_s(f) = \frac{1}{T_s}\sum_k X(f-kf_s)$, aplicamos un filtro paso bajo ideal con ganancia $T_s$ y frecuencia de corte $f_c = f_s/2$:
             </p>
             <div class="math-box math-center">
               $$H(f) = T_s\,\text{rect}\!\left(\frac{f}{f_s}\right) = \begin{cases} T_s, & |f| \le f_s/2 \\ 0, & |f| > f_s/2 \end{cases}$$
@@ -916,41 +935,48 @@ plt.xlim(0, 0.6); plt.grid(True); plt.legend(); plt.show()</code></pre>
         <!-- Interactive GRC Flowgraph -->
         <div class="grc-workspace">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span class="math-label" style="margin:0;">Diagrama de Flujo Interactivo GNU Radio Companion (Haz clic en cada bloque)</span>
-            <span class="pill-tag">Float32 Stream (Naranja) &bull; samp_rate = 32 kHz</span>
+            <span class="math-label" style="margin:0;">Diagrama de Flujo 3 Ramas en GNU Radio Companion (Haz clic en cada bloque)</span>
+            <span class="pill-tag">Grilla Continua samp_rate = 32 kHz &bull; fs_eff = 32k / N</span>
           </div>
 
           <div class="grc-flow-scroll">
             <div class="grc-flow">
               <div class="grc-block selected" data-grc="source">
                 <div class="grc-block-title">Signal Source</div>
-                <div class="grc-block-param">Sample Rate: samp_rate<br>Waveform: Cosine<br>Frequency: f0 (1k–15k)</div>
+                <div class="grc-block-param">Rate: samp_rate<br>Cosine f0 (500–15k)</div>
                 <div class="grc-port-out"></div>
               </div>
 
               <div class="grc-wire"></div>
 
               <div class="grc-block" data-grc="throttle">
-                <div class="grc-block-title">Throttle</div>
-                <div class="grc-block-param">Type: Float<br>Sample Rate: samp_rate</div>
+                <div class="grc-block-title">Throttle + Delay</div>
+                <div class="grc-block-param">Rate: samp_rate<br><span class="grc-branch-tag">Rama 0: x(t)</span></div>
                 <div class="grc-port-in"></div>
                 <div class="grc-port-out"></div>
               </div>
 
               <div class="grc-wire"></div>
 
-              <div class="grc-block" data-grc="resampler">
-                <div class="grc-block-title">Keep 1 in N / Resampler</div>
-                <div class="grc-block-param">N (decimation): decim<br>fs_eff = samp_rate / N</div>
-                <div class="grc-port-in"></div>
-                <div class="grc-port-out"></div>
+              <div class="grc-sinks-col">
+                <div class="grc-block" data-grc="vecsrc">
+                  <div class="grc-block-title">Vector Source (Tren &delta;)</div>
+                  <div class="grc-block-param">[1, 0, ..., 0] (len=N)<br>fs_eff = samp_rate / N</div>
+                  <div class="grc-port-out"></div>
+                </div>
+                <div class="grc-block" data-grc="multiply">
+                  <div class="grc-block-title">Multiply (x&middot;s)</div>
+                  <div class="grc-block-param">xs(t) = x(t)&middot;s(t)<br><span class="grc-branch-tag emerald">Rama 1: Muestras</span></div>
+                  <div class="grc-port-in"></div>
+                  <div class="grc-port-out"></div>
+                </div>
               </div>
 
               <div class="grc-wire"></div>
 
               <div class="grc-block" data-grc="lpf">
                 <div class="grc-block-title">Low Pass Filter</div>
-                <div class="grc-block-param">Cutoff: cutoff_freq<br>Trans: transition_width<br>Win: Hamming</div>
+                <div class="grc-block-param">fc = fs_eff / 2<br>Gain = N (Hamming)<br><span class="grc-branch-tag amber">Rama 2: xr / Alias</span></div>
                 <div class="grc-port-in"></div>
                 <div class="grc-port-out"></div>
               </div>
@@ -959,13 +985,13 @@ plt.xlim(0, 0.6); plt.grid(True); plt.legend(); plt.show()</code></pre>
 
               <div class="grc-sinks-col">
                 <div class="grc-block" data-grc="timesink">
-                  <div class="grc-block-title">QT GUI Time Sink</div>
-                  <div class="grc-block-param">Points: 1024<br>Sample Rate: fs_eff</div>
+                  <div class="grc-block-title">QT GUI Time Sink (3 in)</div>
+                  <div class="grc-block-param">In 0: x(t) | In 1: xs(t)<br>In 2: Reconstruida / Alias</div>
                   <div class="grc-port-in"></div>
                 </div>
                 <div class="grc-block" data-grc="freqsink">
-                  <div class="grc-block-title">QT GUI Frequency Sink</div>
-                  <div class="grc-block-param">FFT Size: 2048<br>Bandwidth: fs_eff</div>
+                  <div class="grc-block-title">QT GUI Freq Sink (3 in)</div>
+                  <div class="grc-block-param">FFT 2048 @ 32 kHz<br>Réplicas &plusmn;k&middot;fs_eff y Alias</div>
                   <div class="grc-port-in"></div>
                 </div>
               </div>
@@ -974,30 +1000,30 @@ plt.xlim(0, 0.6); plt.grid(True); plt.legend(); plt.show()</code></pre>
 
           <div class="grc-inspector">
             <div>
-              <div class="grc-inspector-title" id="grcInspectorTitle">Signal Source &mdash; Generador Continuo Discretizado</div>
+              <div class="grc-inspector-title" id="grcInspectorTitle">Signal Source &mdash; Señal Continua de Referencia x(t)</div>
               <div class="grc-inspector-desc" id="grcInspectorDesc">
-                Genera el tono de prueba $f_0$ a la tasa base <code>samp_rate = 32000</code> Hz para emular una señal continua antes de variar la tasa de muestreo efectiva.
+                Genera el tono cosenoidal de prueba $f_0$ (ajustable con slider de 500 Hz a 15 kHz) a la tasa maestra <code>samp_rate = 32000</code> Hz para emular el dominio continuo.
               </div>
             </div>
-            <span class="pill-tag emerald" id="grcInspectorParam">Parámetro clave: samp_rate, freq</span>
+            <span class="pill-tag emerald" id="grcInspectorParam">Parámetro clave: samp_rate=32k, f0</span>
           </div>
         </div>
 
         <!-- Parameter summary + Copyable top_block.py -->
         <div class="grid-2-weighted" style="min-height:190px;">
           <div class="glass-card accent-indigo" style="justify-content:center;">
-            <h3>Configuración Crítica de Parámetros GRC</h3>
+            <h3>Cómo Visualizar Muestras, Réplicas y Aliasing en GRC</h3>
             <ul>
-              <li><code>samp_rate = 32000</code>: Tasa maestro de simulación ($\text{Hz}$) usada por <code>Throttle</code> para no saturar la CPU.</li>
-              <li><code>decimation = N</code>: En <code>Keep 1 in N</code> (sin filtro previo) reduce la tasa efectiva a $f_{s,\text{eff}} = \text{samp\_rate}/N$, provocando <em>aliasing</em> real cuando $f_0 &gt; f_{s,\text{eff}}/2$. Con <code>Rational Resampler</code> se inserta un filtro anti-aliasing automático.</li>
-              <li><code>cutoff_freq = fs_eff / 2</code> &amp; <code>transition_width = 0.1 * cutoff_freq</code>: Configuran el FIR paso bajo que reconstruye la señal en banda base.</li>
+              <li><strong>Rama 0 ($x(t)$ original) vs. Rama 1 ($x_s(t) = x(t)\cdot s(t)$):</strong> Al multiplicar por el tren de impulsos unitario <code>[1, 0, ..., 0]</code> de longitud $N$ sobre la grilla común de $32\text{ kHz}$, vemos las <strong>muestras exactas</strong> en tiempo y todas las <strong>réplicas $\pm f_0 + k f_{s,\text{eff}}$</strong> en frecuencia.</li>
+              <li><strong>Rama 2 (LPF en $f_c = f_{s,\text{eff}}/2$ con ganancia $N$):</strong> Si $f_0 &lt; f_{s,\text{eff}}/2$, reconstruye $x(t)$ con amplitud $1.0$; si $f_0 &gt; f_{s,\text{eff}}/2$, deja pasar la réplica que invadió $[-f_{s,\text{eff}}/2, +f_{s,\text{eff}}/2]$, mostrando la onda <strong>alias</strong> sobre las muestras.</li>
+              <li><strong>Alineación temporal (<code>Delay</code>):</strong> Compensa el retardo de grupo $(M-1)/2$ del filtro FIR para superponer $x(t)$, $x_s(t)$ y $x_r(t)$ sin desfase.</li>
             </ul>
           </div>
 
           <div class="code-panel" data-code-group="block6">
             <div class="code-toolbar">
               <div class="code-tabs">
-                <button class="code-tab active" data-lang="python">GNU Radio (top_block.py)</button>
+                <button class="code-tab active" data-lang="python">GNU Radio (top_block_grc.py)</button>
               </div>
               <button class="copy-btn">📋 Copiar</button>
             </div>
@@ -1005,26 +1031,36 @@ plt.xlim(0, 0.6); plt.grid(True); plt.legend(); plt.show()</code></pre>
 <pre><code class="language-python">#!/usr/bin/env python3
 from gnuradio import analog, blocks, filter, gr, qtgui
 from gnuradio.filter import firdes
+from gnuradio.fft import window
 
 class sampling_nyquist_tb(gr.top_block):
-    def __init__(self, f0=4000, samp_rate=32000, decim=4):
-        gr.top_block.__init__(self, "Nyquist-Shannon GRC Demo")
+    def __init__(self, f0=1500.0, samp_rate=32000.0, decim=4):
+        gr.top_block.__init__(self, "Nyquist-Shannon Completo GRC")
         fs_eff = samp_rate / decim
-        cutoff_freq = fs_eff / 2.0
-        transition_width = 0.1 * cutoff_freq
+        cutoff = (fs_eff / 2.0) - 50.0
+        taps = firdes.low_pass(float(decim), samp_rate, cutoff, 400.0, window.WIN_HAMMING)
+        dly = (len(taps) - 1) // 2
 
         self.src = analog.sig_source_f(samp_rate, analog.GR_COS_WAVE, f0, 1.0, 0)
         self.throttle = blocks.throttle(gr.sizeof_float, samp_rate, True)
-        self.keep_1_in_n = blocks.keep_one_in_n(gr.sizeof_float, decim)
-        self.lpf = filter.fir_filter_fff(
-            1, firdes.low_pass(1.0, fs_eff, cutoff_freq, transition_width)
-        )
-        self.time_sink = qtgui.time_sink_f(1024, fs_eff, "Dominio del Tiempo", 1)
-        self.freq_sink = qtgui.freq_sink_f(2048, 0, 0, fs_eff, "Espectro FFT", 1)
+        self.s_train = blocks.vector_source_f([1.0] + [0.0]*(decim - 1), True)
+        self.mult = blocks.multiply_vff(1)
+        self.lpf = filter.fir_filter_fff(1, taps)
+        self.d_orig = blocks.delay(gr.sizeof_float, dly)
+        self.d_samp = blocks.delay(gr.sizeof_float, dly)
 
-        self.connect(self.src, self.throttle, self.keep_1_in_n, self.lpf)
-        self.connect(self.lpf, self.time_sink)
-        self.connect(self.lpf, self.freq_sink)</code></pre>
+        self.time_sink = qtgui.time_sink_f(1024, samp_rate, "Tiempo: x(t), Muestras, xr(t)", 3)
+        self.freq_sink = qtgui.freq_sink_f(2048, window.WIN_BLACKMAN_hARRIS, 0, samp_rate, "FFT: Replicas y Alias", 3)
+
+        self.connect(self.src, self.throttle)
+        self.connect(self.throttle, self.d_orig, (self.time_sink, 0))
+        self.connect(self.throttle, (self.freq_sink, 0))
+        self.connect(self.throttle, (self.mult, 0))
+        self.connect(self.s_train, (self.mult, 1))
+        self.connect(self.mult, self.d_samp, (self.time_sink, 1))
+        self.connect(self.mult, (self.freq_sink, 1))
+        self.connect(self.mult, self.lpf, (self.time_sink, 2))
+        self.connect(self.lpf, (self.freq_sink, 2))</code></pre>
             </div>
           </div>
         </div>
@@ -1108,16 +1144,16 @@ class sampling_nyquist_tb(gr.top_block):
       <div class="slide-body" style="justify-content:space-between;">
         <div class="grid-2" style="flex:0 0 auto;">
           <div class="glass-card accent-gold">
-            <h3>1. Condición Estricta de Nyquist ($f_s &gt; 2B$)</h3>
+            <h3>1. Condición Estricta de Nyquist ($f_s &gt; 2f_{\max}$)</h3>
             <p>
-              La frecuencia de muestreo debe superar estrictamente el doble del ancho de banda máximo de la señal ($f_s &gt; 2B$). Operar en el límite exacto $f_s = 2f_0$ introduce vulnerabilidad ante desfases (muestreo en cruces por cero), mientras que respetar la tasa de Nyquist permite capturar el $100\%$ de la información espectral.
+              La frecuencia de muestreo debe superar estrictamente el doble de la frecuencia máxima presente en la señal ($f_s &gt; 2f_{\max}$). Operar en el límite exacto $f_s = 2f_0$ introduce vulnerabilidad ante desfases (muestreo en cruces por cero), mientras que respetar la tasa de Nyquist permite capturar el $100\%$ de la información espectral.
             </p>
           </div>
 
           <div class="glass-card accent-cyan">
             <h3>2. Irreversibilidad del <em>Aliasing</em> Espectral</h3>
             <p>
-              Cuando $f_s &lt; 2B$, las réplicas periódicas $\frac{1}{T_s}\sum_k X(f-kf_s)$ invaden la banda base $[-f_s/2, +f_s/2]$, plegando frecuencias altas a tonos falsos $f_{\text{alias}} = |f_0 - kf_s|$. Una vez ocurrido en el ADC, el solapamiento es indistinguible y no puede corregirse por software.
+              Cuando $f_s &lt; 2f_{\max}$, las réplicas periódicas $\frac{1}{T_s}\sum_k X(f-kf_s)$ invaden la región $[-f_s/2, +f_s/2]$, plegando frecuencias altas a tonos falsos $f_{\text{alias}} = |f_0 - kf_s|$. Una vez ocurrido en el ADC, el solapamiento es indistinguible y no puede corregirse por software.
             </p>
           </div>
 
@@ -1141,7 +1177,7 @@ class sampling_nyquist_tb(gr.top_block):
             <thead>
               <tr>
                 <th>Escenario / Régimen</th>
-                <th>Relación $f_s$ vs. $B$</th>
+                <th>Relación $f_s$ vs. $f_{\max}$</th>
                 <th>Efecto en Frecuencia</th>
                 <th>Aplicación Práctica en Telecomunicaciones</th>
               </tr>
@@ -1149,20 +1185,20 @@ class sampling_nyquist_tb(gr.top_block):
             <tbody>
               <tr>
                 <td><strong>Submuestreo</strong></td>
-                <td>$f_s &lt; 2B$</td>
+                <td>$f_s &lt; 2f_{\max}$</td>
                 <td>Solapamiento e inversión ($f_{\text{alias}}$)</td>
-                <td>Fallo por interferencia cocanal (o <em>bandpass sampling</em> controlado en RF)</td>
+                <td>Fallo por interferencia cocanal (o muestreo pasabanda controlado en RF)</td>
               </tr>
               <tr>
                 <td><strong>Muestreo Crítico</strong></td>
-                <td>$f_s = 2B$</td>
+                <td>$f_s = 2f_{\max}$</td>
                 <td>Réplicas tangentes en $\pm f_s/2$</td>
-                <td>Cota teórica de capacidad y tasa mínima PCM ($R_b = n \cdot 2B$)</td>
+                <td>Cota teórica de capacidad y tasa mínima PCM ($R_b = n \cdot 2f_{\max}$)</td>
               </tr>
               <tr>
                 <td><strong>Sobremuestreo</strong></td>
-                <td>$f_s \gg 2B$</td>
-                <td>Banda de guarda amplia ($f_s - 2B$)</td>
+                <td>$f_s \gg 2f_{\max}$</td>
+                <td>Margen de separación ($f_s - 2f_{\max}$)</td>
                 <td>Audio Hi-Fi, ADC $\Sigma\Delta$, telefonía G.711 ($8\text{ kHz}$) y receptores 5G/SDR</td>
               </tr>
             </tbody>

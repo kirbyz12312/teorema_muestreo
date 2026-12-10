@@ -1,0 +1,528 @@
+\documentclass[11pt,a4paper]{article}
+
+% =========================================================================
+% PAQUETES Y CONFIGURACIÓN GENERAL (COMPATIBLE CON OVERLEAF pdflatex)
+% =========================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.3cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{caption,subcaption}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+% =========================================================================
+% DIRECTORIOS DE BÚSQUEDA DE IMÁGENES (OVERLEAF Y LOCAL)
+% =========================================================================
+\graphicspath{{./}{imagenes/}{logos/}{informe/imagenes/}}
+
+% =========================================================================
+% COLORES INSTITUCIONALES Y DE CÓDIGO
+% =========================================================================
+\definecolor{unsaBlue}{RGB}{14, 43, 92}
+\definecolor{epitRed}{RGB}{180, 20, 20}
+\definecolor{codeBg}{RGB}{248, 249, 250}
+\definecolor{codeFrame}{RGB}{218, 224, 233}
+\definecolor{codeComment}{RGB}{108, 117, 125}
+\definecolor{codeKeyword}{RGB}{214, 51, 132}
+\definecolor{codeFunction}{RGB}{13, 110, 253}
+\definecolor{codeString}{RGB}{25, 135, 84}
+\definecolor{placeholderBg}{RGB}{241, 245, 249}
+
+% =========================================================================
+% CONFIGURACIÓN DE HIPERVÍNCULOS
+% =========================================================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=unsaBlue,
+    citecolor=epitRed,
+    urlcolor=codeFunction,
+    pdftitle={Teorema de Muestreo de Nyquist-Shannon - UNSA EPIT},
+    pdfauthor={EPIT - UNSA},
+    pdfsubject={Señales y Sistemas / Teoría de Comunicaciones},
+    pdfkeywords={Nyquist, Shannon, Aliasing, Whittaker-Shannon, MATLAB, Python, GNU Radio}
+}
+
+% =========================================================================
+% CONFIGURACIÓN DE LISTINGS (MATLAB & PYTHON)
+% =========================================================================
+\lstdefinestyle{matlabStyle}{
+    language=Matlab,
+    backgroundcolor=\color{codeBg},
+    frame=single,
+    rulecolor=\color{codeFrame},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codeKeyword}\bfseries,
+    commentstyle=\color{codeComment}\itshape,
+    stringstyle=\color{codeString},
+    numberstyle=\tiny\color{codeComment},
+    numbers=left,
+    stepnumber=1,
+    numbersep=8pt,
+    tabsize=2,
+    breaklines=true,
+    breakatwhitespace=false,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    captionpos=b,
+    xleftmargin=1.5em,
+    framexleftmargin=1.5em
+}
+
+\lstdefinestyle{pythonStyle}{
+    language=Python,
+    backgroundcolor=\color{codeBg},
+    frame=single,
+    rulecolor=\color{codeFrame},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codeKeyword}\bfseries,
+    commentstyle=\color{codeComment}\itshape,
+    stringstyle=\color{codeString},
+    numberstyle=\tiny\color{codeComment},
+    numbers=left,
+    stepnumber=1,
+    numbersep=8pt,
+    tabsize=4,
+    breaklines=true,
+    breakatwhitespace=false,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    captionpos=b,
+    xleftmargin=1.5em,
+    framexleftmargin=1.5em
+}
+
+% Macro auxiliar para mostrar imagen si existe o recuadro reservado limpio
+\newcommand{\espacioFigura}[3]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{#1}{%
+            \includegraphics[width=0.92\linewidth]{#1}%
+        }{%
+            \fcolorbox{unsaBlue}{placeholderBg}{%
+                \begin{minipage}[c][5.2cm][c]{0.88\linewidth}
+                    \centering
+                    \color{unsaBlue}\textbf{[ESPACIO RESERVADO PARA CAPTURA DE GRÁFICA]}\\[0.3cm]
+                    \small\color{codeComment}Archivo esperado: \texttt{#1}\\
+                    #2
+                \end{minipage}%
+            }%
+        }%
+        \caption{#3}
+    \end{figure}
+}
+
+% =========================================================================
+% ENCABEZADOS Y PIES DE PÁGINA
+% =========================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{codeComment}UNSA -- EPIT $|$ Señales y Sistemas}
+\fancyhead[R]{\small\color{codeComment}Teorema de Muestreo de Nyquist-Shannon}
+\fancyfoot[L]{\small\color{codeComment}Informe Técnico: MATLAB, Python y GNU Radio}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% =========================================================================
+% INICIO DEL DOCUMENTO
+% =========================================================================
+\begin{document}
+
+% -------------------------------------------------------------------------
+% PORTADA INSTITUCIONAL
+% -------------------------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{0.3cm}
+    
+    {\large \textbf{UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA}}\\[0.25cm]
+    {\normalsize \textbf{ESCUELA PROFESIONAL DE INGENIERÍA DE TELECOMUNICACIONES}}\\[1.0cm]
+    
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{logo_unsa.png}{
+            \includegraphics[width=4.8cm]{logo_unsa.png}
+        }{
+            \IfFileExists{imagenes/logo_unsa.png}{
+                \includegraphics[width=4.8cm]{imagenes/logo_unsa.png}
+            }{
+                \IfFileExists{img/Escudo_UNSA.png}{
+                    \includegraphics[width=4.8cm]{img/Escudo_UNSA.png}
+                }{
+                    \IfFileExists{Escudo_UNSA.png}{
+                        \includegraphics[width=4.8cm]{Escudo_UNSA.png}
+                    }{
+                        \textbf{\Large [ESCUDO INSTITUCIONAL UNSA]}
+                    }
+                }
+            }
+        }
+    \end{figure}
+    \vspace{0.6cm}
+    
+    {\large \textbf{INFORME DE INVESTIGACIÓN Y SIMULACIÓN}}\\[0.35cm]
+    {\normalsize \textbf{CURSO:} SEÑALES Y SISTEMAS}\\[0.35cm]
+    {\Large\color{unsaBlue} \textbf{TEOREMA DE MUESTREO DE NYQUIST-SHANNON: FUNDAMENTOS, ANÁLISIS ESPECTRAL, SIMULACIÓN Y APLICACIONES EN TELECOMUNICACIONES}}\\[0.25cm]
+    {\small\itshape Modelado mediante Tren de Impulsos de Dirac, Condición Fundamental ($f_s > 2f_{\max}$), Fenómeno de Aliasing, Reconstrucción de Whittaker-Shannon, Filtros Anti-Aliasing, Sobremuestreo y Simulación SDR en GNU Radio Companion (GRC)}\\[1.4cm]
+    
+    \begin{flushleft}
+        \textbf{EQUIPO DE TRABAJO:}\\[0.15cm]
+        Gutierrez Barrionuevo, Henry Andre\\
+        Gutierrez Ccolqque, Franco Arturo\\
+        Quispe Flores, Benjamín Eduardo\\
+        Quispe Yncarroque, Alex Cesar\\
+        Uturunco Cuela, Zaul Francisco\\
+        Villalta Checalla, Gianluigi Jeremy\\[0.5cm]
+        
+        \textbf{DOCENTE:}\\[0.15cm]
+        Huaita Bedregal, Asencio Alejandro
+    \end{flushleft}
+    
+    \vfill
+    {\normalsize Arequipa, Perú\\[0.1cm] 2026}
+\end{titlepage}
+
+% -------------------------------------------------------------------------
+% ÍNDICE DE CONTENIDOS
+% -------------------------------------------------------------------------
+\tableofcontents
+\newpage
+
+% =========================================================================
+% 1. INTRODUCCIÓN
+% =========================================================================
+\section{Introducción}
+
+En los sistemas modernos de Ingeniería de Telecomunicaciones, la mayor parte de la información física ---voz humana, audio de alta fidelidad, señales biomédicas y portadoras de radiofrecuencia--- nace como una señal analógica continua en el tiempo $x(t)$. Sin embargo, el procesamiento, la modulación digital, la codificación de canal, la conmutación de paquetes y el almacenamiento en plataformas actuales como estaciones base 5G, sistemas de telefonía VoIP y transceptores definidos por software (\textit{Software Defined Radio}, SDR) requieren convertir dichas señales en secuencias numéricas discretas $x[n]$.
+
+El puente matemático exacto entre el dominio continuo y el dominio discreto lo establece el \textbf{Teorema de Muestreo de Nyquist-Shannon}. Este teorema garantiza cuándo una señal continua con espectro acotado hasta una frecuencia máxima $f_{\max}$ puede representarse sin pérdida alguna de información mediante muestras uniformemente espaciadas y cuándo, por el contrario, una tasa de muestreo insuficiente provoca solapamiento espectral irreversible (\textit{aliasing}).
+
+El presente informe desarrolla de manera integral los fundamentos matemáticos, el análisis espectral mediante la Transformada Rápida de Fourier (FFT), la interpolación cardinal de Whittaker-Shannon, la simulación interactiva en tiempo real, las consideraciones prácticas de hardware (filtros anti-aliasing y sobremuestreo) y la implementación en \textbf{GNU Radio Companion (GRC)}, respaldando cada etapa con códigos reproducibles en \textbf{MATLAB} y \textbf{Python}.
+
+% =========================================================================
+% 2. MARCO TEÓRICO
+% =========================================================================
+\section{Marco Teórico}
+
+\subsection{Señales Continuas, Discretas y Dominio de la Frecuencia}
+Una señal continua $x(t)$ se transforma en una secuencia discreta $x[n]$ mediante muestreo uniforme con período $T_s$ y frecuencia de muestreo $f_s = 1/T_s$:
+\begin{equation}
+    x[n] = x(nT_s), \qquad n \in \mathbb{Z}
+\end{equation}
+Mediante la Transformada de Fourier continua, $X(f) = \int_{-\infty}^{\infty} x(t) e^{-j2\pi f t}\,dt$, se dice que $x(t)$ posee un \textbf{espectro acotado} hasta una frecuencia máxima $f_{\max}$ si:
+\begin{equation}
+    X(f) = 0 \quad \text{para todo } |f| > f_{\max}
+\end{equation}
+
+El muestreo ideal se modela multiplicando $x(t)$ por un \textbf{tren de impulsos periódicos de Dirac} $s(t) = \sum_{n=-\infty}^{\infty} \delta(t - nT_s)$:
+\begin{equation}
+    x_s(t) = x(t)\cdot s(t) = \sum_{n=-\infty}^{\infty} x(nT_s)\,\delta(t - nT_s)
+\end{equation}
+
+\subsection{Enunciado del Teorema de Muestreo y Condición Fundamental}
+Una señal $x(t)$ cuyo espectro satisface $X(f) = 0$ para $|f| > f_{\max}$ queda completamente determinada por sus muestras $x(nT_s)$ siempre que la frecuencia de muestreo cumpla estrictamente:
+\begin{equation}
+    f_s > 2f_{\max}
+\end{equation}
+Es fundamental distinguir dos magnitudes clave:
+\begin{itemize}[leftmargin=1.4em]
+    \item \textbf{Tasa de Nyquist ($2f_{\max}$):} propiedad intrínseca de la señal; representa la frecuencia mínima de muestreo requerida para no perder información, determinada por la componente de mayor frecuencia $f_{\max}$.
+    \item \textbf{Frecuencia de Nyquist ($f_s / 2$):} propiedad del sistema conversor ADC; representa la máxima frecuencia libre de plegamiento que el sistema puede capturar.
+\end{itemize}
+
+\subsection{Interpretación Espectral y Fenómeno del \textit{Aliasing}}
+Al aplicar la Transformada de Fourier a $x_s(t) = x(t)\cdot s(t)$, el producto en el tiempo se convierte en convolución en frecuencia con $S(f) = \frac{1}{T_s}\sum_{k=-\infty}^{\infty}\delta(f - k f_s)$:
+\begin{equation}
+    X_s(f) = \frac{1}{T_s} \sum_{k=-\infty}^{\infty} X(f - k f_s)
+\end{equation}
+Esto produce réplicas periódicas de $X(f)$ centradas en todos los múltiplos enteros de $f_s$. Si $f_s < 2f_{\max}$, las réplicas adyacentes invaden la región $[-f_s/2, +f_s/2]$, produciendo \textit{aliasing} con una frecuencia aparente dada por:
+\begin{equation}
+    f_{\text{alias}} = \min_{k \in \mathbb{Z}} |f_0 - k f_s| \quad \text{tal que } f_{\text{alias}} \le \frac{f_s}{2}
+\end{equation}
+
+\subsection{Reconstrucción Ideal: Fórmula de Whittaker-Shannon}
+Cuando $f_s > 2f_{\max}$, un filtro paso bajo ideal $H(f) = T_s\,\text{rect}(f/f_s)$ con corte en $f_c = f_s/2$ recupera exactamente $X(f)$. En el tiempo, esto equivale a la interpolación mediante funciones cardinales $\text{sinc}(u) = \frac{\sin(\pi u)}{\pi u}$:
+\begin{equation}
+    x(t) = \sum_{n=-\infty}^{\infty} x(nT_s)\,\text{sinc}\!\left(\frac{t - nT_s}{T_s}\right)
+\end{equation}
+Cada pulso $\text{sinc}$ cumple la propiedad de ortogonalidad $\text{sinc}(m-n) = \delta_{mn}$, anulándose en todos los instantes de muestreo distintos a $t = nT_s$ (principio base para eliminar la Interferencia Intersimbólica, ISI, en comunicaciones digitales).
+
+\subsection{Filtros Anti-Aliasing y Sobremuestreo (\textit{Oversampling})}
+Dado que un filtro rectangular ideal (\textit{brick-wall}) posee una respuesta al impulso $\text{sinc}(t)$ infinita y no causal, es físicamente irrealizable en hardware. Por ello, los sistemas reales colocan antes del ADC un \textbf{filtro analógico anti-aliasing} con banda de transición finita. El \textbf{sobremuestreo} ($f_s = M\cdot 2B$ con $M \gg 1$) amplía la banda de guarda entre $B$ y $f_s - B$, permitiendo filtros analógicos de bajo orden y aumentando la relación señal a ruido (SNR) de cuantización.
+
+% =========================================================================
+% 3. DESARROLLO EXPERIMENTAL, CÓDIGOS Y ANÁLISIS DE RESULTADOS
+% =========================================================================
+\section{Desarrollo, Códigos Maestros y Resultados}
+
+Todos los códigos de esta sección se encuentran centralizados en la carpeta \texttt{codigos/} del repositorio (\texttt{maestro\_nyquist.m}, \texttt{capturar\_graficas\_matlab.m}, \texttt{maestro\_nyquist.py} y \texttt{top\_block\_grc.py}).
+
+% -------------------------------------------------------------------------
+% BLOQUE 1
+% -------------------------------------------------------------------------
+\subsection{Bloque 1: Señales Continuas vs. Discretas y Tren de Impulsos de Dirac}
+
+Se modela una señal compuesta de banda limitada $x(t) = 0.72\sin(2\pi\cdot 1.8t + 0.4) + 0.25\cos(2\pi\cdot 3.6t)$ muestreada uniformemente mediante el peine de Dirac $s(t)$ para visualizar el proceso $x_s(t) = x(t)\cdot s(t)$.
+
+\begin{lstlisting}[style=matlabStyle, caption={Bloque 1 en MATLAB: Modelado del tren de impulsos de Dirac.}]
+t_cont = linspace(0, 1, 2000);
+x_cont = 0.72 * sin(2*pi*1.8*t_cont + 0.4) + 0.25 * cos(2*pi*3.6*t_cont);
+N1 = 14;
+t_imp = linspace(0, 1, N1 + 1);
+s_imp = ones(size(t_imp));
+x_samp1 = 0.72 * sin(2*pi*1.8*t_imp + 0.4) + 0.25 * cos(2*pi*3.6*t_imp);
+
+subplot(3,1,1); plot(t_cont, x_cont, 'b-', 'LineWidth', 1.8); grid on;
+subplot(3,1,2); stem(t_imp, s_imp, 'r^', 'filled'); grid on;
+subplot(3,1,3); plot(t_cont, x_cont, 'b--'); hold on;
+stem(t_imp, x_samp1, 'g', 'filled'); grid on;
+\end{lstlisting}
+
+\begin{lstlisting}[style=pythonStyle, caption={Bloque 1 en Python: Señal continua, tren de impulsos y señal muestreada.}]
+t_cont = np.linspace(0.0, 1.0, 2000)
+x_cont = 0.72 * np.sin(2*np.pi*1.8*t_cont + 0.4) + 0.25 * np.cos(2*np.pi*3.6*t_cont)
+t_imp = np.linspace(0.0, 1.0, 15)
+x_samp = 0.72 * np.sin(2*np.pi*1.8*t_imp + 0.4) + 0.25 * np.cos(2*np.pi*3.6*t_imp)
+\end{lstlisting}
+
+\espacioFigura{fig1_senales_dirac.png}{Ejecutar \texttt{codigos/capturar\_graficas\_matlab.m} para generar esta figura.}{Bloque 1: Señal analógica $x(t)$, tren de impulsos $s(t)$ y señal muestreada $x_s(t)$.}
+
+\textbf{Importancia en Telecomunicaciones:} Permite la conversión A/D en receptores digitales, la digitalización de voz telefónica (estándar ITU-T G.711 a $f_s = 8\text{ kHz}$ para $f_{\max} \approx 3.4\text{ kHz}$) y la asignación eficiente del espectro radioeléctrico.
+
+% -------------------------------------------------------------------------
+% BLOQUE 2
+% -------------------------------------------------------------------------
+\subsection{Bloque 2: Teorema de Muestreo y Condición Fundamental ($f_s > 2f_{\max}$)}
+
+Se compara la discretización de una onda senoidal de $f_0 = 10\text{ Hz}$ empleando una tasa segura ($f_s = 50\text{ Hz} > 2f_0$) frente al límite crítico ($f_s = 2f_0 = 20\text{ Hz}$), evidenciando cómo el muestreo en fase cero sobre $2f_0$ anula las muestras en los cruces por cero.
+
+\begin{lstlisting}[style=matlabStyle, caption={Bloque 2 en MATLAB: Discretización respetando la tasa de Nyquist.}]
+f0 = 10; fs_nyquist = 2 * f0; fs = 50;
+t_cont = 0:0.0005:0.3;
+x_cont = sin(2*pi*f0*t_cont);
+Ts = 1/fs;
+t_samp = (0:floor(0.3/Ts)) * Ts;
+x_samp = sin(2*pi*f0*t_samp);
+
+plot(t_cont, x_cont, 'b-', 'LineWidth', 1.8); hold on;
+stem(t_samp, x_samp, 'r', 'filled'); grid on;
+\end{lstlisting}
+
+\begin{lstlisting}[style=pythonStyle, caption={Bloque 2 en Python: Verificación de la condición $f_s > 2f_0$.}]
+f0, fs = 10.0, 50.0
+t_cont = np.linspace(0, 0.3, 1000)
+x_cont = np.sin(2 * np.pi * f0 * t_cont)
+Ts = 1.0 / fs
+t_samp = np.arange(0, 0.3 + Ts/2, Ts)
+x_samp = np.sin(2 * np.pi * f0 * t_samp)
+\end{lstlisting}
+
+\espacioFigura{fig2_nyquist_condicion.png}{Ejecutar \texttt{codigos/capturar\_graficas\_matlab.m} para generar esta figura.}{Bloque 2: Comparativa entre muestreo seguro ($f_s = 50\text{ Hz}$) y límite crítico ($f_s = 20\text{ Hz}$).}
+
+\textbf{Importancia en Telecomunicaciones:} Dimensiona el reloj de conversores ADC/DAC en transceptores RF y determina la tasa binaria en modulación PCM ($R_b = n_{\text{bits}} \cdot f_s$, p. ej. $8\text{ bits} \times 8\text{ kHz} = 64\text{ kbps}$).
+
+% -------------------------------------------------------------------------
+% BLOQUE 3
+% -------------------------------------------------------------------------
+\subsection{Bloque 3: Interpretación Espectral y Fenómeno del \textit{Aliasing}}
+
+Se analiza una señal multi-tono compuesta por $10\text{ Hz}$ y $42\text{ Hz}$ muestreada a $f_s = 50\text{ Hz}$ (frecuencia de Nyquist $= 25\text{ Hz}$). El tono de $42\text{ Hz}$ viola la condición de Nyquist y se pliega a $f_{\text{alias}} = |42 - 50| = 8\text{ Hz}$.
+
+\begin{lstlisting}[style=matlabStyle, caption={Bloque 3 en MATLAB: Análisis FFT multi-tono con \textit{aliasing}.}]
+fs = 50; N = 512; t = (0:N-1)/fs;
+x = 1.0*cos(2*pi*10*t) + 0.8*cos(2*pi*42*t);
+X = abs(fft(x))/N;
+f = (0:N/2)*(fs/N);
+P1 = X(1:N/2+1); P1(2:end-1) = 2*P1(2:end-1);
+stem(f, P1, 'm', 'filled'); xlim([0 fs/2]); grid on;
+\end{lstlisting}
+
+\begin{lstlisting}[style=pythonStyle, caption={Bloque 3 en Python: Cálculo de espectro discreto mediante \texttt{np.fft.rfft}.}]
+fs, N = 50.0, 512
+t = np.arange(N) / fs
+x = 1.0 * np.cos(2 * np.pi * 10 * t) + 0.8 * np.cos(2 * np.pi * 42 * t)
+freqs = np.fft.rfftfreq(N, d=1/fs)
+mag = (2.0 / N) * np.abs(np.fft.rfft(x))
+\end{lstlisting}
+
+\espacioFigura{fig3_aliasing_fft.png}{Ejecutar \texttt{codigos/capturar\_graficas\_matlab.m} para generar esta figura.}{Bloque 3: Espectro FFT mostrando el plegamiento del tono de $42\text{ Hz}$ hacia $8\text{ Hz}$.}
+
+\textbf{Importancia en Telecomunicaciones:} Previene la interferencia cocanal y las imágenes espectrales en receptores superheterodinos y arquitecturas SDR.
+
+% -------------------------------------------------------------------------
+% BLOQUE 4
+% -------------------------------------------------------------------------
+\subsection{Bloque 4: Reconstrucción Ideal (Fórmula de Whittaker-Shannon)}
+
+Se implementa la matriz de interpolación $\text{sinc}\!\left(\frac{t - nT_s}{T_s}\right)$ demostrando cómo la suma ponderada de pulsos cardinales ortogonales reconstruye exactamente la señal original continua.
+
+\begin{lstlisting}[style=matlabStyle, caption={Bloque 4 en MATLAB: Interpolación cardinal de Whittaker-Shannon.}]
+f0 = 3; fs = 12; Ts = 1/fs;
+t = linspace(0, 0.6, 1200);
+n = -10:15; t_n = n * Ts;
+x_n = cos(2*pi*f0*t_n) + 0.4*sin(2*pi*2*f0*t_n);
+[T_grid, N_grid] = ndgrid(t, t_n);
+x_rec = sinc_local((T_grid - N_grid) / Ts) * x_n(:);
+\end{lstlisting}
+
+\begin{lstlisting}[style=pythonStyle, caption={Bloque 4 en Python: Reconstrucción vectorial mediante \texttt{np.sinc}.}]
+f0, fs = 3.0, 14.0
+Ts = 1.0 / fs
+t = np.linspace(0.0, 0.6, 1000)
+t_n = np.arange(-12, 22) * Ts
+x_n = np.cos(2 * np.pi * f0 * t_n) + 0.4 * np.sin(2 * np.pi * 2 * f0 * t_n)
+x_rec = np.sinc((t[:, None] - t_n[None, :]) / Ts) @ x_n
+\end{lstlisting}
+
+\espacioFigura{fig4_whittaker_shannon.png}{Ejecutar \texttt{codigos/capturar\_graficas\_matlab.m} para generar esta figura.}{Bloque 4: Superposición de pulsos $\text{sinc}$ y curva reconstruida $x_r(t)$.}
+
+\textbf{Importancia en Telecomunicaciones:} Fundamenta el diseño de filtros conformadores de pulso (\textit{Raised Cosine} / RRC) empleados en QPSK y QAM para eliminar la Interferencia Intersimbólica (ISI).
+
+% -------------------------------------------------------------------------
+% BLOQUE 5 (SIMULADOR INTERACTIVO)
+% -------------------------------------------------------------------------
+\subsection{Bloque 5: Simulador Interactivo en Tiempo Real (Escenarios Clave)}
+
+Se validaron los cuatro regímenes críticos del muestreo mediante un laboratorio interactivo web a 60 FPS (HTML5 Canvas) y su réplica numérica: (1) muestreo óptimo ($f_0=8\text{ Hz}, f_s=28\text{ Hz}$), (2) límite de Nyquist ($f_s=2f_0=20\text{ Hz}$), (3) submuestreo con \textit{aliasing} ($f_0=14\text{ Hz}, f_s=18\text{ Hz} \Rightarrow f_{\text{alias}}=4\text{ Hz}$) y (4) efecto estroboscópico ($f_s=f_0=10\text{ Hz} \Rightarrow \text{DC}$).
+
+\espacioFigura{fig5_escenarios_simulador.png}{Ejecutar \texttt{codigos/capturar\_graficas\_matlab.m} para generar esta figura.}{Bloque 5: Comparativa de los cuatro escenarios del simulador de muestreo.}
+
+% -------------------------------------------------------------------------
+% BLOQUE 6 (ANTI-ALIASING + CONCLUSIONES)
+% -------------------------------------------------------------------------
+\subsection{Bloque 6: Filtros Anti-Aliasing, Sobremuestreo y Criterios Prácticos}
+
+Se evaluó la diferencia entre un filtro ideal \textit{brick-wall}, un filtro analógico exigente operando cerca del límite ($f_s \approx 2.2B$, orden 6) y un filtro relajado gracias al sobremuestreo ($f_s \gg 2B$).
+
+\begin{lstlisting}[style=matlabStyle, caption={Bloque 6 en MATLAB: Respuesta en frecuencia de filtros anti-aliasing.}]
+f_norm = linspace(0, 4.5, 1000);
+H_ideal = double(f_norm <= 1.0);
+H_tight = 1 ./ sqrt(1 + (f_norm / 1.12).^12);
+H_over  = 1 ./ sqrt(1 + (f_norm / 1.55).^5);
+plot(f_norm, H_ideal, 'k--', f_norm, H_tight, 'r-', f_norm, H_over, 'g-'); grid on;
+\end{lstlisting}
+
+\espacioFigura{fig6_antialiasing_sobremuestreo.png}{Ejecutar \texttt{codigos/capturar\_graficas\_matlab.m} para generar esta figura.}{Bloque 6: Comparativa entre filtro ideal \textit{brick-wall}, filtro ajustado y sobremuestreo.}
+
+% =========================================================================
+% 4. IMPLEMENTACIÓN Y SIMULACIÓN EN GNU RADIO COMPANION (GRC)
+% =========================================================================
+\section{Implementación y Simulación SDR en GNU Radio Companion (GRC)}
+
+Para llevar la demostración integral del Teorema de Muestreo a un entorno estándar de \textbf{Software Defined Radio (SDR)}, se implementó una arquitectura de \textbf{3 ramas paralelas} en \textbf{GNU Radio Companion (GRC)} sobre una grilla temporal común de $32\text{ kHz}$ (ver archivo \texttt{codigos/top\_block\_grc.py}), lo cual permite visualizar simultáneamente la señal continua, las muestras discretas, las réplicas espectrales, el \textit{aliasing} y la reconstrucción paso bajo:
+
+\begin{enumerate}[leftmargin=1.6em]
+    \item \textbf{Variables Globales y Controles en Vivo:} Se define la tasa maestra \texttt{samp\_rate = 32000} Hz junto con controles deslizantes para variar la frecuencia de entrada \texttt{f0} ($500\text{–}15000\text{ Hz}$) y el factor de decimación \texttt{decim = N} ($2\text{–}16$), fijando una tasa efectiva $f_{s,\text{eff}} = \text{samp\_rate}/N$.
+    \item \textbf{Rama 0 (Señal Original $x(t)$):} Un bloque \texttt{Signal Source} cosenoidal seguido de \texttt{Throttle} alimenta directamente la entrada 0 de los analizadores, compensado mediante un bloque \texttt{Delay} con el retardo de grupo $(M-1)/2$ del filtro FIR para alinear temporalmente las curvas.
+    \item \textbf{Rama 1 (Muestreador Ideal $x_s(t) = x(t)\cdot s(t)$):} Un bloque \texttt{Vector Source} repetitivo emite el tren de impulsos $[1, 0, \dots, 0]$ de longitud $N$ que se multiplica por $x(t)$ en un bloque \texttt{Multiply}. Esto permite observar los puntos discretos $x[n]$ en tiempo y todas las réplicas periódicas $\pm f_0 + k f_{s,\text{eff}}$ en el analizador FFT.
+    \item \textbf{Rama 2 (Reconstrucción Paso Bajo / Aliasing):} Un \texttt{Low Pass Filter} FIR (ventana Hamming, ganancia $N$ y corte en $f_c = f_{s,\text{eff}}/2$) filtra $x_s(t)$. Si $f_0 < f_{s,\text{eff}}/2$, recupera exactamente $x(t)$; si $f_0 > f_{s,\text{eff}}/2$, deja pasar la réplica que invadió $[-f_{s,\text{eff}}/2, +f_{s,\text{eff}}/2]$, revelando la onda \textit{alias} en el \texttt{QT GUI Time Sink} y su pico en el \texttt{QT GUI Frequency Sink}.
+\end{enumerate}
+
+\begin{lstlisting}[style=pythonStyle, caption={Código completo de 3 ramas para GNU Radio (\texttt{codigos/top\_block\_grc.py}).}]
+from gnuradio import analog, blocks, filter, gr, qtgui
+from gnuradio.filter import firdes
+from gnuradio.fft import window
+
+class sampling_nyquist_tb(gr.top_block):
+    def __init__(self, f0=1500.0, samp_rate=32000.0, decim=4):
+        gr.top_block.__init__(self, "Teorema de Muestreo Nyquist-Shannon - GRC")
+        fs_eff = samp_rate / decim
+        cutoff = min((fs_eff / 2.0) - 50.0, (samp_rate / 2.0) - 500.0)
+        taps = firdes.low_pass(float(decim), samp_rate, cutoff, 400.0, window.WIN_HAMMING)
+        dly = (len(taps) - 1) // 2
+
+        self.src = analog.sig_source_f(samp_rate, analog.GR_COS_WAVE, f0, 1.0, 0)
+        self.throttle = blocks.throttle(gr.sizeof_float, samp_rate, True)
+        self.impulse_train = blocks.vector_source_f([1.0] + [0.0]*(decim - 1), True)
+        self.sampler_mult = blocks.multiply_vff(1)
+        self.lpf = filter.fir_filter_fff(1, taps)
+        self.delay_orig = blocks.delay(gr.sizeof_float, dly)
+        self.delay_samp = blocks.delay(gr.sizeof_float, dly)
+
+        self.time_sink = qtgui.time_sink_f(1024, samp_rate, "Tiempo: Original, Muestras, xr(t)", 3)
+        self.freq_sink = qtgui.freq_sink_f(2048, window.WIN_BLACKMAN_hARRIS, 0, samp_rate, "FFT: Replicas y Alias", 3)
+
+        self.connect(self.src, self.throttle)
+        self.connect(self.throttle, self.delay_orig, (self.time_sink, 0))
+        self.connect(self.throttle, (self.freq_sink, 0))
+        self.connect(self.throttle, (self.sampler_mult, 0))
+        self.connect(self.impulse_train, (self.sampler_mult, 1))
+        self.connect(self.sampler_mult, self.delay_samp, (self.time_sink, 1))
+        self.connect(self.sampler_mult, (self.freq_sink, 1))
+        self.connect(self.sampler_mult, self.lpf, (self.time_sink, 2))
+        self.connect(self.lpf, (self.freq_sink, 2))
+\end{lstlisting}
+
+\espacioFigura{grc_flujo.png}{Colocar captura del diagrama de flujo armado en GNU Radio Companion (GRC).}{Diagrama de flujo implementado en GNU Radio Companion (GRC).}
+
+\espacioFigura{grc_sinks.png}{Colocar captura de las ventanas \texttt{QT GUI Time Sink} y \texttt{QT GUI Frequency Sink} en ejecución.}{Resultados en tiempo y frecuencia obtenidos mediante QT GUI Sinks en GNU Radio.}
+
+% =========================================================================
+% 5. CONCLUSIONES FINALES
+% =========================================================================
+\section{Conclusiones Finales}
+
+\begin{enumerate}[leftmargin=1.6em]
+    \item \textbf{Condición Estricta de Muestreo ($f_s > 2f_{\max}$):} La recuperación exacta de una señal analógica exige superar estrictamente el doble de su frecuencia máxima ($f_s > 2f_{\max}$). Muestrear en el límite exacto $f_s = 2f_0$ es vulnerable a errores de fase, como la anulación completa de muestras en los cruces por cero de una senoidal.
+    \item \textbf{Irreversibilidad del \textit{Aliasing}:} Cuando $f_s < 2f_{\max}$, las réplicas espectrales periódicas invaden la región $[-f_s/2, +f_s/2]$ generando tonos falsos en $f_{\text{alias}} = |f_0 - k f_s|$. Una vez digitalizada la señal en el ADC, esta distorsión es indistinguible de una componente legítima y no puede eliminarse por software.
+    \item \textbf{Reconstrucción Cardinal y Control de ISI:} La fórmula de Whittaker-Shannon demuestra la equivalencia entre el filtrado paso bajo ideal en frecuencia y la interpolación mediante pulsos $\text{sinc}$ ortogonales en el tiempo, principio que rige los filtros conformadores de pulso para suprimir la Interferencia Intersimbólica (ISI).
+    \item \textbf{Sinergia entre Hardware y SDR:} Ante la imposibilidad física de los filtros \textit{brick-wall}, el sobremuestreo relaja las exigencias del filtro analógico anti-aliasing y mejora la SNR de cuantización. La integración de MATLAB, Python y GNU Radio Companion permite validar tanto la teoría matemática como el procesamiento DSP en tiempo real.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \caption{Síntesis comparativa de regímenes de muestreo y su impacto en Telecomunicaciones.}
+    \begin{tabularx}{\linewidth}{@{}l c l X@{}}
+        \toprule
+        \textbf{Régimen} & \textbf{Condición} & \textbf{Efecto Espectral} & \textbf{Impacto en Telecomunicaciones} \\
+        \midrule
+        Submuestreo & $f_s < 2f_{\max}$ & Solapamiento ($f_{\text{alias}}$) & Interferencia cocanal (o muestreo pasabanda controlado en RF). \\
+        Muestreo Crítico & $f_s = 2f_{\max}$ & Réplicas tangentes en $\pm f_s/2$ & Cota teórica mínima para tasa binaria PCM ($R_b = n \cdot 2f_{\max}$). \\
+        Sobremuestreo & $f_s \gg 2f_{\max}$ & Margen de separación amplio & Relaja filtro anti-aliasing; usado en audio, ADC $\Sigma\Delta$, VoIP G.711 y 5G/SDR. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% =========================================================================
+% ANEXO: ENLACE A GOOGLE DRIVE Y REPOSITORIO
+% =========================================================================
+\appendix
+\section{Anexo: Enlace a Google Drive y Material Complementario}
+
+Para facilitar la descarga de las simulaciones ejecutables, capturas originales en alta resolución y archivos de flujo de GNU Radio, el equipo pone a disposición el material completo en los siguientes enlaces:
+
+\begin{itemize}[leftmargin=1.6em]
+    \item \textbf{Carpeta de Google Drive (Informes, Gráficas y GNU Radio):}\\[0.1cm]
+    \url{https://drive.google.com/drive/folders/REEMPLAZAR_CON_TU_LINK_DE_DRIVE}
+    \item \textbf{Repositorio GitHub del Proyecto (Presentación Web Interactiva + Códigos Maestros):}\\[0.1cm]
+    \url{https://github.com/kirbyz12312/teorema_muestreo}
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Inventario de archivos alojados en el repositorio y carpeta de Drive.}
+    \begin{tabularx}{\linewidth}{@{}l X@{}}
+        \toprule
+        \textbf{Archivo / Recurso} & \textbf{Descripción del Contenido} \\
+        \midrule
+        \texttt{codigos/maestro\_nyquist.m} & Código maestro unificado en MATLAB (Bloques 1 al 6). \\
+        \texttt{codigos/capturar\_graficas\_matlab.m} & Script automático para exportar todas las figuras en PNG a 300 DPI. \\
+        \texttt{codigos/maestro\_nyquist.py} & Código maestro equivalente en Python (NumPy y Matplotlib). \\
+        \texttt{codigos/top\_block\_grc.py} & Implementación ejecutable del flujo en GNU Radio Companion (GRC). \\
+        \texttt{index.html} & Presentación web interactiva con simulador en tiempo real a 60 FPS. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\end{document}
